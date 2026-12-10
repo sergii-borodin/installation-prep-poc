@@ -330,8 +330,8 @@ const da: typeof en = {
   },
 };
 
-export type Copy = typeof en;
-export type Locale = "en" | "da";
+export type Copy = typeof da;
+export type Locale = "da" | "en";
 
 export function copyFor(lang: Locale): Copy {
   return lang === "da" ? da : en;
@@ -346,11 +346,10 @@ export function fill(
   );
 }
 
-export function initialLang(search: string, browserLanguage: string): Locale {
+export function initialLang(search: string): Locale {
   const param = new URLSearchParams(search).get("lang");
-  if (param === "en" || param === "da") return param;
-  if (browserLanguage.toLowerCase().startsWith("da")) return "da";
-  return "en";
+  if (param === "da" || param === "en") return param;
+  return "da";
 }
 
 export function quoteLabel(copy: Copy, value: string): string {

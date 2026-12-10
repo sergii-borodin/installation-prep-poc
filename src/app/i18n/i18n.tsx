@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { copyFor, initialLang, type Copy, type Locale } from "./strings";
+import { copyFor, type Copy, type Locale } from "./strings";
 
 type I18nValue = {
   lang: Locale;
@@ -17,10 +17,14 @@ type I18nValue = {
 
 const I18nContext = createContext<I18nValue | null>(null);
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Locale>(() =>
-    initialLang(window.location.search, navigator.language),
-  );
+export function I18nProvider({
+  lang: initial,
+  children,
+}: {
+  lang: Locale;
+  children: ReactNode;
+}) {
+  const [lang, setLang] = useState<Locale>(initial);
   const copy = useMemo(() => copyFor(lang), [lang]);
 
   useEffect(() => {
