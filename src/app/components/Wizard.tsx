@@ -7,7 +7,8 @@ import {
   parseTri,
   photosFor,
   pickMissingFields,
-  readLaunch,
+  readAudience,
+  type Quote,
   type AttachmentId,
   type MissingField,
   type TriState,
@@ -25,19 +26,19 @@ import {
 const STEP_COUNT = 4;
 
 export function Wizard({
-  token,
+  order,
   search,
   initialMissingFields,
 }: {
-  token: string;
+  order: Quote;
   search: string;
   initialMissingFields: MissingField[];
 }) {
   const mainRef = useRef<HTMLElement | null>(null);
-  const launch = useMemo(() => {
-    const fromQuery = readLaunch(search);
-    return { ...fromQuery, quote: { ...fromQuery.quote, ref: token } };
-  }, [token, search]);
+  const launch = useMemo(
+    () => ({ quote: order, audience: readAudience(search) }),
+    [order, search],
+  );
   const { copy, lang, setLang } = useI18n();
   const [step, setStep] = useState(1);
   const [attachments, setAttachments] = useState(defaultAttachments);

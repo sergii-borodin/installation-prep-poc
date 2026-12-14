@@ -10,8 +10,9 @@ export type TriState = "yes" | "no" | "not-sure";
 export type Audience = "customer" | "dealer";
 
 /**
- * Fictional demo quote. A real link will be created from the quote
- * in the order portal and will carry that quote's reference.
+ * The order details the customer sees, loaded on the server from the link
+ * token (see src/lib/links.ts). `ref` is the order number, e.g. SO-1001.
+ * The internal names still say "quote" from the earlier sketch.
  */
 export type Quote = {
   ref: string;
@@ -21,22 +22,10 @@ export type Quote = {
   screen: string;
 };
 
-export const SAMPLE_QUOTE: Quote = {
-  ref: "Q-DEMO-001",
-  machine: "Small excavator with swing boom",
-  tiltrotator: "Yes",
-  antenna: "Cab roof",
-  screen: "Large",
-};
-
-export function readLaunch(search: string): { quote: Quote; audience: Audience } {
-  const params = new URLSearchParams(search);
-  const ref = params.get("quote")?.trim();
-  const audience = params.get("for") === "dealer" ? "dealer" : "customer";
-  return {
-    audience,
-    quote: ref ? { ...SAMPLE_QUOTE, ref } : SAMPLE_QUOTE,
-  };
+export function readAudience(search: string): Audience {
+  return new URLSearchParams(search).get("for") === "dealer"
+    ? "dealer"
+    : "customer";
 }
 
 /** Quote values are stored in English. Empty means the quote left it blank. */

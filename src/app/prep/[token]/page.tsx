@@ -2,8 +2,9 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import { Wizard } from "@/app/components/Wizard";
 import { I18nProvider } from "@/app/i18n/i18n";
-import { initialLang } from "@/app/i18n/strings";
+import { copyFor, initialLang, type Locale } from "@/app/i18n/strings";
 import { pickMissingFields } from "@/app/lib/data";
+import { resolveLink, type LinkLookup } from "@/lib/links";
 
 export default function PrepPage({
   params,
@@ -25,19 +26,49 @@ async function PrepWizard({
 }) {
   const { token } = await params;
   const search = toSearch(await searchParams);
-  // Pick the random questions once, here on the server, so the server render
-  // and the browser render show the same ones. io() tells Next.js this value
-  // must be fresh for every request, not saved in the prerendered page.
+  const lang = initialLang(search);
+  // io() tells Next.js everything below must be fresh for every request,
+  // not saved in the prerendered page: the link check and the random questions.
   await io();
+
+  // The order comes from the token only. Expiry and revocation are checked
+  // on every request. Opening the page does not mark the link OPENED
+  // (email scanners open links); that happens on the first real action.
+  const link = await resolveLink(token);
+  if (link.state !== "ok") return <LinkProblem state={link.state} lang={lang} />;
+
+  // Pick the random questions here on the server, so the server render
+  // and the browser render show the same ones.
   const missingFields = pickMissingFields();
   return (
-    <I18nProvider lang={initialLang(search)}>
+    <I18nProvider lang={lang}>
       <Wizard
-        token={token}
+        order={link.order}
         search={search}
         initialMissingFields={missingFields}
       />
     </I18nProvider>
+  );
+}
+
+function LinkProblem({
+  state,
+  lang,
+}: {
+  state: Exclude<LinkLookup["state"], "ok">;
+  lang: Locale;
+}) {
+  const copy = copyFor(lang);
+  const text = copy.linkState[state];
+  return (
+    <div className="app">
+      <main className="main">
+        <div className="card">
+          <h1>{text.title}</h1>
+          <p>{text.text}</p>
+        </div>
+      </main>
+    </div>
   );
 }
 
