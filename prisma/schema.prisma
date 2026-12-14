@@ -1,0 +1,116 @@
+// Data model for the installation prep prototype. See CLAUDE.md.
+// Customer → SalesOrder → Link → Submission → Photo
+//
+// Customer and SalesOrder field names follow Business Central API v2
+// (`customer`, `salesOrder`). Link, Submission and Photo are new.
+// After any change: `npx prisma migrate dev --name <what-changed>`.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Customer {
+  id          String       @id @default(uuid())
+  number      String       @unique // BC "No.", e.g. C-1001
+  displayName String
+  email       String?
+  phoneNumber String?
+  orders      SalesOrder[]
+  createdAt   DateTime     @default(now())
+}
+
+enum OrderStatus {
+  OPEN // created, link not answered yet
+  INFO_RECEIVED // customer submitted, waiting for staff review
+  READY // reviewed, nothing missing
+  INSTALLED
+}
+
+model SalesOrder {
+  id         String      @id @default(uuid())
+  number     String      @unique // BC "No.", e.g. SO-1001; shown to the customer
+  orderDate  DateTime    @default(now())
+  status     OrderStatus @default(OPEN)
+  customerId String
+  customer   Customer    @relation(fields: [customerId], references: [id])
+
+  // Machine details the customer is asked to confirm. Empty means unknown.
+  machine     String @default("")
+  tiltrotator String @default("") // "Yes" | "No" | ""
+  antenna     String @default("")
+  screen      String @default("")
+
+  installationWeek String? // e.g. "2027-W03", set by staff from the submission
+  internalNote     String? // staff only, never sent to the customer
+
+  links     Link[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum LinkStatus {
+  SENT
+  OPENED // first real customer action, not page load
+  SUBMITTED // read-only from now on
+  REVOKED
+}
+
+model Link {
+  id      String     @id @default(uuid())
+  token   String     @unique // randomBytes(32).toString("base64url")
+  status  LinkStatus @default(SENT)
+  orderId String
+  order   SalesOrder @relation(fields: [orderId], references: [id])
+
+  expiresAt   DateTime
+  openedAt    DateTime?
+  submittedAt DateTime?
+  revokedAt   DateTime?
+
+  submission Submission?
+  createdAt  DateTime    @default(now())
+
+  @@index([orderId])
+}
+
+enum SubmissionStatus {
+  DRAFT
+  SUBMITTED
+  REVIEWED
+}
+
+model Submission {
+  id     String           @id @default(uuid())
+  status SubmissionStatus @default(DRAFT)
+  linkId String           @unique // one submission per link, shared by everyone who opens it
+  link   Link             @relation(fields: [linkId], references: [id])
+
+  // Everything the customer answered: machine corrections, attachments,
+  // missing fields, installation week, checklist. Shape is defined in code.
+  answers Json @default("{}")
+
+  photos      Photo[]
+  submittedAt DateTime?
+  reviewedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Photo {
+  id           String     @id @default(uuid())
+  submissionId String
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  slot         String // photo id from lib/data.ts, e.g. "machineLeft"
+  url          String // Vercel Blob URL
+  pathname     String // Blob pathname, needed to delete the old file on retake
+  contentType  String
+  size         Int
+  createdAt    DateTime   @default(now())
+
+  @@unique([submissionId, slot]) // one photo per slot; a retake replaces it
+}
