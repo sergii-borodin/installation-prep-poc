@@ -24,7 +24,15 @@ import {
 
 const STEP_COUNT = 4;
 
-export function Wizard({ token, search }: { token: string; search: string }) {
+export function Wizard({
+  token,
+  search,
+  initialMissingFields,
+}: {
+  token: string;
+  search: string;
+  initialMissingFields: MissingField[];
+}) {
   const mainRef = useRef<HTMLElement | null>(null);
   const launch = useMemo(() => {
     const fromQuery = readLaunch(search);
@@ -38,14 +46,11 @@ export function Wizard({ token, search }: { token: string; search: string }) {
   const [screen, setScreen] = useState("");
   const [correction, setCorrection] = useState("");
   const [shots, setShots] = useState<Record<string, Shot>>({});
-  const [missingFields, setMissingFields] = useState<MissingField[]>([]);
+  const [missingFields, setMissingFields] =
+    useState<MissingField[]>(initialMissingFields);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [checks, setChecks] = useState<Record<string, boolean>>({});
   const [completedAt, setCompletedAt] = useState<string | null>(null);
-
-  useEffect(() => {
-    setMissingFields(pickMissingFields());
-  }, []);
 
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0, left: 0 });

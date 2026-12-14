@@ -17,22 +17,23 @@ type Still = {
   blob: Blob;
 };
 
-export function ExamplePhoto({
-  src,
-  alt,
-  className,
-  fallback,
-}: {
+type ExamplePhotoProps = {
   src?: string;
   alt: string;
   className?: string;
   fallback: string;
-}) {
-  const [failed, setFailed] = useState(!src);
+};
 
-  useEffect(() => {
-    setFailed(!src);
-  }, [src]);
+/**
+ * The key makes React start ExampleImage fresh whenever the photo changes,
+ * so a "failed to load" flag from the previous photo never carries over.
+ */
+export function ExamplePhoto(props: ExamplePhotoProps) {
+  return <ExampleImage key={props.src ?? ""} {...props} />;
+}
+
+function ExampleImage({ src, alt, className, fallback }: ExamplePhotoProps) {
+  const [failed, setFailed] = useState(false);
 
   if (!src || failed) {
     return (

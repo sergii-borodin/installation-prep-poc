@@ -1,7 +1,9 @@
 import { Suspense } from "react";
+import { io } from "next/cache";
 import { Wizard } from "@/app/components/Wizard";
 import { I18nProvider } from "@/app/i18n/i18n";
 import { initialLang } from "@/app/i18n/strings";
+import { pickMissingFields } from "@/app/lib/data";
 
 export default function PrepPage({
   params,
@@ -23,9 +25,18 @@ async function PrepWizard({
 }) {
   const { token } = await params;
   const search = toSearch(await searchParams);
+  // Pick the random questions once, here on the server, so the server render
+  // and the browser render show the same ones. io() tells Next.js this value
+  // must be fresh for every request, not saved in the prerendered page.
+  await io();
+  const missingFields = pickMissingFields();
   return (
     <I18nProvider lang={initialLang(search)}>
-      <Wizard token={token} search={search} />
+      <Wizard
+        token={token}
+        search={search}
+        initialMissingFields={missingFields}
+      />
     </I18nProvider>
   );
 }
