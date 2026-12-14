@@ -5,6 +5,7 @@ import { INCENTIVE_TEXT, type PhotoId, type ReasonKey } from "../lib/data";
 const en = {
   banner: "A sketch to react to · nothing is saved or sent",
   title: "Installation prep",
+  loading: "Loading…",
   step: "Step {step} of {total}",
   quoteRef: "Order {ref}",
   langEn: "EN",
@@ -186,6 +187,7 @@ const en = {
 const da: typeof en = {
   banner: "En skitse til at reagere på · intet bliver gemt eller sendt",
   title: "Klargøring til montering",
+  loading: "Indlæser…",
   step: "Trin {step} af {total}",
   quoteRef: "Ordre {ref}",
   langEn: "EN",

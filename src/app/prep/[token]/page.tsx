@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
+import { Loader } from "@/app/components/Loader";
 import { Wizard } from "@/app/components/Wizard";
 import { I18nProvider } from "@/app/i18n/i18n";
 import { copyFor, initialLang, type Locale } from "@/app/i18n/strings";
@@ -11,7 +12,7 @@ export default function PrepPage({
   searchParams,
 }: PageProps<"/prep/[token]">) {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<Loader label={copyFor("da").loading} />}>
       <PrepWizard params={params} searchParams={searchParams} />
     </Suspense>
   );

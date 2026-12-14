@@ -1108,3 +1108,77 @@ textarea::placeholder {
 .camera.is-landscape .camera-choice {
   flex-direction: column;
 }
+
+/* Loader: excavator levelling the ground (components/Loader.tsx) */
+.loader {
+  display: grid;
+  place-items: center;
+  min-height: 50vh;
+  padding: 24px;
+}
+.loader svg {
+  width: min(320px, 80vw);
+  height: auto;
+  overflow: hidden;
+}
+.loader-heaps,
+.loader-flat {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.loader-flat {
+  stroke: var(--accent);
+}
+.loader-track {
+  fill: var(--muted);
+}
+.loader-wheel {
+  fill: var(--bg);
+}
+.loader-body,
+.loader-bucket {
+  fill: var(--accent);
+}
+.loader-glass {
+  fill: var(--bg);
+}
+.loader-arm {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The excavator and both clips share one movement, so the heaps vanish
+   exactly at the bucket edge. */
+.loader-move {
+  animation: loader-drive 3s linear infinite;
+}
+.loader-bob {
+  animation: loader-bob 0.3s ease-in-out infinite alternate;
+}
+@keyframes loader-drive {
+  from {
+    transform: translateX(-50px);
+  }
+  to {
+    transform: translateX(240px);
+  }
+}
+@keyframes loader-bob {
+  to {
+    transform: translateY(-0.6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-move,
+  .loader-bob {
+    animation: none;
+  }
+  .loader-move {
+    transform: translateX(95px);
+  }
+}
