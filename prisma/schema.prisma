@@ -31,6 +31,27 @@ enum OrderStatus {
   INSTALLED
 }
 
+enum SystemType {
+  TWO_D
+  THREE_D
+}
+
+enum ScreenSize {
+  INCH_8
+  INCH_10
+}
+
+enum AntennaPosition {
+  CAB_ROOF
+  COUNTERWEIGHT
+}
+
+enum MachineLocation {
+  YARD // the customer's own yard
+  SITE // on a construction site
+  DEALER // at a dealer's workshop
+}
+
 model SalesOrder {
   id         String      @id @default(uuid())
   number     String      @unique // BC "No.", e.g. SO-1001; shown to the customer
@@ -39,14 +60,27 @@ model SalesOrder {
   customerId String
   customer   Customer    @relation(fields: [customerId], references: [id])
 
-  // Machine details the customer is asked to confirm. Empty means unknown.
-  machine     String @default("")
-  tiltrotator String @default("") // "Yes" | "No" | ""
-  antenna     String @default("")
-  screen      String @default("")
+  // Order decisions (CLAUDE.md "Order decisions"). Set by sales at the quote
+  // stage, required, fixed once the order exists. They set the price and
+  // choose the customer's questions and photos. Never sent to the customer.
+  systemType      SystemType
+  screen          ScreenSize
+  antennaPosition AntennaPosition
+  tiltrotator     Boolean
+  swingBoom       Boolean
 
-  installationWeek String? // e.g. "2027-W03", set by staff from the submission
-  internalNote     String? // staff only, never sent to the customer
+  // Machine facts (CLAUDE.md "Customer questions"). Null means sales did not
+  // know it, so the customer is asked. A value is shown for the customer to check.
+  brand            String? // from the brand list in lib/data.ts, or free text ("Other")
+  model            String? // from the model list for the brand, or free text
+  operatingWeight  Float? // tonnes, one decimal
+  year             Int?
+  acOnRoof         Boolean? // AC unit on the cab roof
+  tiltrotatorBrand String? // only relevant when tiltrotator = true
+  machineLocation  MachineLocation? // where the machine is during installation
+  installationWeek String? // ISO week, e.g. "2027-W03"
+
+  internalNote String? // staff only, never sent to the customer
 
   links     Link[]
   createdAt DateTime @default(now())
@@ -90,8 +124,9 @@ model Submission {
   linkId String           @unique // one submission per link, shared by everyone who opens it
   link   Link             @relation(fields: [linkId], references: [id])
 
-  // Everything the customer answered: machine corrections, attachments,
-  // missing fields, installation week, checklist. Shape is defined in code.
+  // Everything the customer answered: machine facts they checked or filled in,
+  // old system, contact on site, checklist. Shape is defined in code.
+  // The on-site phone number lives only here (personal data, never seeded).
   answers Json @default("{}")
 
   photos      Photo[]

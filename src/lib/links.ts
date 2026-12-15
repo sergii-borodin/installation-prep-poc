@@ -3,13 +3,24 @@
 import "server-only";
 import { db } from "@/lib/db";
 
-/** Only the order fields the customer needs. No prices, notes or customer data. */
+/**
+ * Only the order fields the customer needs: the order number and the machine
+ * facts (null = unknown, so the customer is asked). Never prices, order
+ * decisions (system type, screen, antenna, tiltrotator, swing boom), internal
+ * notes or customer data.
+ */
 export type CustomerOrder = {
   ref: string;
-  machine: string;
-  tiltrotator: string;
-  antenna: string;
-  screen: string;
+  facts: {
+    brand: string | null;
+    model: string | null;
+    operatingWeight: number | null;
+    year: number | null;
+    acOnRoof: boolean | null;
+    tiltrotatorBrand: string | null;
+    machineLocation: "YARD" | "SITE" | "DEALER" | null;
+    installationWeek: string | null;
+  };
 };
 
 export type LinkLookup =
@@ -32,10 +43,14 @@ export async function resolveLink(token: string): Promise<LinkLookup> {
       order: {
         select: {
           number: true,
-          machine: true,
-          tiltrotator: true,
-          antenna: true,
-          screen: true,
+          brand: true,
+          model: true,
+          operatingWeight: true,
+          year: true,
+          acOnRoof: true,
+          tiltrotatorBrand: true,
+          machineLocation: true,
+          installationWeek: true,
         },
       },
     },
@@ -46,6 +61,6 @@ export async function resolveLink(token: string): Promise<LinkLookup> {
   if (link.status === "SUBMITTED") return { state: "submitted" };
   if (link.expiresAt.getTime() <= Date.now()) return { state: "expired" };
 
-  const { number, ...machine } = link.order;
-  return { state: "ok", linkId: link.id, order: { ref: number, ...machine } };
+  const { number, ...facts } = link.order;
+  return { state: "ok", linkId: link.id, order: { ref: number, facts } };
 }

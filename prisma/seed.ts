@@ -1,5 +1,6 @@
-// Fake demo data. Run with `npx prisma db seed`. Wipes all tables first.
-// No real customers, names or prices here (see CLAUDE.md).
+// Fake demo data. Run with `npm run db:seed`. Wipes all tables first,
+// so every demo link changes. No real customers, names, phone numbers or
+// prices here (see CLAUDE.md). Brand and model names are product names only.
 import { randomBytes } from "node:crypto";
 import { config } from "dotenv";
 import { PrismaNeon } from "@prisma/adapter-neon";
@@ -14,6 +15,10 @@ const db = new PrismaClient({ adapter: new PrismaNeon({ connectionString }) });
 
 const DAY = 24 * 60 * 60 * 1000;
 const newToken = () => randomBytes(32).toString("base64url");
+const freshLink = () => ({
+  token: newToken(),
+  expiresAt: new Date(Date.now() + 30 * DAY),
+});
 
 async function main() {
   await db.photo.deleteMany();
@@ -22,57 +27,102 @@ async function main() {
   await db.salesOrder.deleteMany();
   await db.customer.deleteMany();
 
-  const north = await db.customer.create({
+  const a = await db.customer.create({
     data: {
       number: "C-1001",
       displayName: "Demo Entreprenør A/S",
       email: "kontakt@demo-entreprenor.example",
     },
   });
-  const field = await db.customer.create({
+  const b = await db.customer.create({
     data: {
       number: "C-1002",
       displayName: "Test Anlæg ApS",
       email: "info@test-anlaeg.example",
     },
   });
+  const c = await db.customer.create({
+    data: {
+      number: "C-1003",
+      displayName: "Eksempel Maskinservice ApS",
+      email: "mail@eksempel-maskinservice.example",
+    },
+  });
 
-  // 1. Order with a fresh link: use this one for the demo.
-  const demo = await db.salesOrder.create({
+  // 1. Sales knew almost everything: the customer checks the values, gives
+  //    the installation week and contact, and takes photos.
+  //    Tiltrotator + swing boom: sensor, hoses and swing joint photos.
+  const known = await db.salesOrder.create({
     data: {
       number: "SO-1001",
-      customerId: north.id,
-      machine: "Small excavator with swing boom",
-      tiltrotator: "Yes",
-      antenna: "Cab roof",
-      screen: "Large",
-      links: {
-        create: { token: newToken(), expiresAt: new Date(Date.now() + 30 * DAY) },
-      },
+      customerId: a.id,
+      systemType: "THREE_D",
+      screen: "INCH_10",
+      antennaPosition: "CAB_ROOF",
+      tiltrotator: true,
+      swingBoom: true,
+      brand: "Volvo",
+      model: "ECR88D",
+      operatingWeight: 9.1,
+      year: 2021,
+      acOnRoof: false,
+      tiltrotatorBrand: "Engcon",
+      machineLocation: "YARD",
+      links: { create: freshLink() },
     },
     include: { links: true },
   });
 
-  // 2. Order with gaps the customer has to fill in, and no link yet.
-  await db.salesOrder.create({
+  // 2. Partly known: brand and weight known; model, year, AC and location
+  //    asked. No tiltrotator, no swing boom: bucket photo instead.
+  const partly = await db.salesOrder.create({
     data: {
       number: "SO-1002",
-      customerId: field.id,
-      machine: "Midi excavator",
+      customerId: b.id,
+      systemType: "TWO_D",
+      screen: "INCH_8",
+      antennaPosition: "COUNTERWEIGHT",
+      tiltrotator: false,
+      swingBoom: false,
+      brand: "CAT",
+      operatingWeight: 14.5,
       internalNote: "Ask about the old system before installation.",
+      links: { create: freshLink() },
     },
+    include: { links: true },
   });
 
-  // 3. Order the customer has already answered, waiting for review.
-  await db.salesOrder.create({
+  // 3. Only the order decisions are set: every machine question is asked.
+  //    Tiltrotator, no swing boom.
+  const decisionsOnly = await db.salesOrder.create({
     data: {
       number: "SO-1003",
-      customerId: field.id,
+      customerId: c.id,
+      systemType: "THREE_D",
+      screen: "INCH_10",
+      antennaPosition: "COUNTERWEIGHT",
+      tiltrotator: true,
+      swingBoom: false,
+      links: { create: freshLink() },
+    },
+    include: { links: true },
+  });
+
+  // 4. Already submitted, waiting for staff review. The answers fill the
+  //    order's gaps; staff decide which to apply. No phone number in seed
+  //    data, so the contact has a first name only.
+  await db.salesOrder.create({
+    data: {
+      number: "SO-1004",
+      customerId: b.id,
       status: "INFO_RECEIVED",
-      machine: "Wheeled excavator",
-      tiltrotator: "No",
-      antenna: "",
-      screen: "Small",
+      systemType: "TWO_D",
+      screen: "INCH_8",
+      antennaPosition: "CAB_ROOF",
+      tiltrotator: false,
+      swingBoom: true,
+      brand: "Kubota",
+      model: "KX080-4",
       links: {
         create: {
           token: newToken(),
@@ -85,9 +135,11 @@ async function main() {
               status: "SUBMITTED",
               submittedAt: new Date(Date.now() - DAY),
               answers: {
-                antenna: "Cab roof",
-                attachments: { tiltrotator: "no", quickCoupler: "yes", oldSystem: "not-sure" },
+                machine: { operatingWeight: 8.2, year: 2019, acOnRoof: true },
+                oldSystem: "no",
+                machineLocation: "SITE",
                 installationWeek: "2027-W03",
+                contact: { firstName: "Mads" },
                 checklist: { battery: true, fuel: true, cab: true, parked: true },
               },
             },
@@ -97,9 +149,11 @@ async function main() {
     },
   });
 
-  const token = demo.links[0]?.token;
-  console.log("Seeded 2 customers and 3 orders.");
-  console.log(`Demo link for ${demo.number}: http://localhost:3000/prep/${token}`);
+  console.log("Seeded 3 customers and 4 orders. Demo links:");
+  for (const order of [known, partly, decisionsOnly]) {
+    const token = order.links[0]?.token;
+    console.log(`  ${order.number}: http://localhost:3000/prep/${token}`);
+  }
 }
 
 main()

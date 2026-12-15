@@ -5,7 +5,7 @@ import { Wizard } from "@/app/components/Wizard";
 import { I18nProvider } from "@/app/i18n/i18n";
 import { copyFor, initialLang, type Locale } from "@/app/i18n/strings";
 import { pickMissingFields } from "@/app/lib/data";
-import { resolveLink, type LinkLookup } from "@/lib/links";
+import { resolveLink, type CustomerOrder, type LinkLookup } from "@/lib/links";
 
 export default function PrepPage({
   params,
@@ -44,12 +44,27 @@ async function PrepWizard({
   return (
     <I18nProvider lang={lang}>
       <Wizard
-        order={link.order}
+        order={sketchOrder(link.order)}
         search={search}
         initialMissingFields={missingFields}
       />
     </I18nProvider>
   );
+}
+
+// Temporary bridge to the wizard from the sketch, until it is rebuilt around
+// the questions in CLAUDE.md. Only machine facts are passed; the order
+// decisions stay on the server, so the old wizard still asks its own
+// tiltrotator, antenna and screen questions for now.
+function sketchOrder(order: CustomerOrder) {
+  const { brand, model } = order.facts;
+  return {
+    ref: order.ref,
+    machine: [brand, model].filter(Boolean).join(" "),
+    tiltrotator: "",
+    antenna: "",
+    screen: "",
+  };
 }
 
 function LinkProblem({
