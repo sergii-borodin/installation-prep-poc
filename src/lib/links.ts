@@ -1,30 +1,17 @@
 // Resolves a customer link token to the order it belongs to.
 // The order always comes from the token, never from anything the browser sends.
 import "server-only";
+import type { Plan } from "@/app/lib/data";
 import { db } from "@/lib/db";
+import { buildPlan } from "@/lib/plan";
 
 /**
- * Only the order fields the customer needs: the order number and the machine
- * facts (null = unknown, so the customer is asked). Never prices, order
- * decisions (system type, screen, antenna, tiltrotator, swing boom), internal
- * notes or customer data.
+ * On success the customer gets a Plan: the order number, the machine facts
+ * sales knew and which questions and photos apply. Never prices, order
+ * decisions, internal notes or customer data.
  */
-export type CustomerOrder = {
-  ref: string;
-  facts: {
-    brand: string | null;
-    model: string | null;
-    operatingWeight: number | null;
-    year: number | null;
-    acOnRoof: boolean | null;
-    tiltrotatorBrand: string | null;
-    machineLocation: "YARD" | "SITE" | "DEALER" | null;
-    installationWeek: string | null;
-  };
-};
-
 export type LinkLookup =
-  | { state: "ok"; linkId: string; order: CustomerOrder }
+  | { state: "ok"; linkId: string; plan: Plan }
   | { state: "invalid" | "expired" | "revoked" | "submitted" };
 
 // randomBytes(32).toString("base64url") is always 43 characters.
@@ -43,6 +30,8 @@ export async function resolveLink(token: string): Promise<LinkLookup> {
       order: {
         select: {
           number: true,
+          tiltrotator: true,
+          swingBoom: true,
           brand: true,
           model: true,
           operatingWeight: true,
@@ -61,6 +50,5 @@ export async function resolveLink(token: string): Promise<LinkLookup> {
   if (link.status === "SUBMITTED") return { state: "submitted" };
   if (link.expiresAt.getTime() <= Date.now()) return { state: "expired" };
 
-  const { number, ...facts } = link.order;
-  return { state: "ok", linkId: link.id, order: { ref: number, facts } };
+  return { state: "ok", linkId: link.id, plan: buildPlan(link.order, new Date()) };
 }

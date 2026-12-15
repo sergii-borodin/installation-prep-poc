@@ -1,3 +1,4 @@
+"use client";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { createPortal } from "react-dom";
 import { captureWindow, outputSize, sourceRect } from "../lib/capture";

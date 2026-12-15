@@ -1,26 +1,16 @@
 /**
- * All renameable content lives here.
- * Change labels freely. Keep the ids stable so answers stay attached
- * while someone is clicking through the sketch.
- * Nothing in this file is stored or sent.
+ * The standard customer questions, option lists and photo rules
+ * (CLAUDE.md "Customer questions"). Labels live in i18n/strings.ts.
+ * This file is shared by server and browser: it must never hold order
+ * decisions, prices or anything the customer may not see.
  */
 
+export type YesNo = "yes" | "no";
 export type TriState = "yes" | "no" | "not-sure";
-
 export type Audience = "customer" | "dealer";
+export type MachineLocation = "YARD" | "SITE" | "DEALER";
 
-/**
- * The order details the customer sees, loaded on the server from the link
- * token (see src/lib/links.ts). `ref` is the order number, e.g. SO-1001.
- * The internal names still say "quote" from the earlier sketch.
- */
-export type Quote = {
-  ref: string;
-  machine: string;
-  tiltrotator: string;
-  antenna: string;
-  screen: string;
-};
+export const machineLocations: MachineLocation[] = ["YARD", "SITE", "DEALER"];
 
 export function readAudience(search: string): Audience {
   return new URLSearchParams(search).get("for") === "dealer"
@@ -28,228 +18,251 @@ export function readAudience(search: string): Audience {
     : "customer";
 }
 
-/** Quote values are stored in English. Empty means the quote left it blank. */
-export function parseTri(value: string): TriState | null {
-  const normal = value.trim().toLowerCase();
-  if (normal === "yes") return "yes";
-  if (normal === "no") return "no";
-  if (normal === "not sure" || normal === "not-sure") return "not-sure";
-  return null;
-}
+// ---------------------------------------------------------------------------
+// Option lists. "Other – write it" is added by the form, always last.
 
-/** Swing and midi still decide photos. The name comes from the quote. */
-export function machineFlags(machine: string): { swingBoom: boolean; midi: boolean } {
-  const name = machine.toLowerCase();
-  return {
-    swingBoom: name.includes("swing"),
-    midi: name.includes("midi"),
-  };
-}
+export const brands = [
+  "Volvo",
+  "CAT",
+  "Komatsu",
+  "Hitachi",
+  "JCB",
+  "Liebherr",
+  "Kubota",
+  "Takeuchi",
+  "Develon",
+  "Hyundai",
+  "Kobelco",
+  "Case",
+  "Yanmar",
+  "Wacker Neuson",
+];
 
-export const quoteFieldIds = ["machine", "tiltrotator", "antenna", "screen"] as const;
-export type QuoteFieldId = (typeof quoteFieldIds)[number];
+/** A few common models per brand. Full lists belong in the real system. */
+export const modelsByBrand: Record<string, string[]> = {
+  Volvo: ["ECR88D", "EC140E", "EC220E", "EW160E"],
+  CAT: ["308 CR", "313", "320", "M318"],
+  Komatsu: ["PC138US", "PC210LC", "PW160"],
+  Hitachi: ["ZX85US", "ZX135US", "ZX210LC"],
+  JCB: ["86C-2", "131X", "220X"],
+  Liebherr: ["R 914", "R 920", "A 916"],
+  Kubota: ["KX060-5", "KX080-4"],
+  Takeuchi: ["TB290", "TB2150R"],
+  Develon: ["DX140LCR", "DX225LC"],
+  Hyundai: ["HX145A LCR", "HX220A"],
+  Kobelco: ["SK75SR", "SK140SRLC"],
+  Case: ["CX145D SR", "CX210D"],
+  Yanmar: ["SV100", "B95W"],
+  "Wacker Neuson": ["ET90", "EW100"],
+};
 
-export function filledQuoteFields(quote: Quote): { id: QuoteFieldId; value: string }[] {
-  return quoteFieldIds.flatMap((id) => {
-    const value = quote[id].trim();
-    return value ? [{ id, value }] : [];
-  });
-}
+export const tiltrotatorBrands = ["Engcon", "Rototilt", "Steelwrist"];
 
-export type AttachmentId = "tiltrotator" | "quickCoupler" | "oldSystem";
-
-/** Quick coupler is collected, and it does not add a photo. */
-export function defaultAttachments(): Record<AttachmentId, TriState> {
-  return {
-    tiltrotator: "not-sure",
-    quickCoupler: "not-sure",
-    oldSystem: "not-sure",
-  };
-}
+// ---------------------------------------------------------------------------
+// Photos. Chosen from the order decisions (on the server) and the customer's
+// old-system answer, never by matching words in text.
 
 export type PhotoId =
   | "rotation-sensor"
-  | "side"
+  | "side-left"
+  | "side-right"
+  | "cab-roof"
   | "swing-joint"
   | "tiltrotator"
   | "bucket"
-  | "old-cab"
-  | "rear";
-
-export type PhotoWhen =
-  | "always"
-  | "swing-boom"
-  | "tiltrotator"
-  | "no-tiltrotator"
-  | "old-system"
-  | "midi";
+  | "rear"
+  | "old-cab";
 
 export type PhotoShape = "wide" | "standard";
 
-export type ReasonKey =
-  | "swingBoom"
-  | "tiltYes"
-  | "tiltNo"
-  | "tiltNotSure"
-  | "oldSystem"
-  | "midi";
-
-export type PhotoRule = {
-  id: PhotoId;
-  when: PhotoWhen;
-  shape: PhotoShape;
-  /** The sensor photo is asked first and marked Needed. */
-  needed?: boolean;
-  /** Drop a matching file in public/examples. A missing file shows a placeholder. */
-  example?: string;
-};
-
-export const photoRules: PhotoRule[] = [
-  {
-    id: "rotation-sensor",
-    when: "tiltrotator",
-    shape: "standard",
-    needed: true,
-    example: "/examples/rotation-sensor.jpg",
-  },
-  {
-    id: "side",
-    when: "always",
-    shape: "wide",
-    example: "/examples/side.jpg",
-  },
-  {
-    id: "swing-joint",
-    when: "swing-boom",
-    shape: "standard",
-    example: "/examples/swing-joint.jpg",
-  },
-  {
-    id: "tiltrotator",
-    when: "tiltrotator",
-    shape: "standard",
-    example: "/examples/tiltrotator.jpg",
-  },
-  {
-    id: "bucket",
-    when: "no-tiltrotator",
-    shape: "standard",
-    example: "/examples/bucket.jpg",
-  },
-  {
-    id: "old-cab",
-    when: "old-system",
-    shape: "standard",
-    example: "/examples/old-cab.jpg",
-  },
-  {
-    id: "rear",
-    when: "midi",
-    shape: "wide",
-    example: "/examples/rear.jpg",
-  },
-];
+type PhotoWhen =
+  | "always"
+  | "tiltrotator"
+  | "no-tiltrotator"
+  | "swing-boom"
+  | "old-system";
 
 export type PhotoRequest = {
   id: PhotoId;
   shape: PhotoShape;
+  /** Drop a matching file in public/examples. A missing file shows a placeholder. */
   example?: string;
-  needed?: boolean;
-  reason?: ReasonKey;
+  /** Only photos added by the customer's own answer say why. */
+  becauseOldSystem?: boolean;
 };
 
-export function photosFor(input: {
-  swingBoom: boolean;
-  midi: boolean;
-  tiltrotator: TriState;
-  oldSystem: TriState;
-}): PhotoRequest[] {
-  return photoRules
-    .filter((rule) => ruleApplies(rule, input))
-    .map((rule) => ({
-      id: rule.id,
-      shape: rule.shape,
-      example: rule.example,
-      needed: rule.needed,
-      reason: reasonFor(rule, input.tiltrotator),
-    }));
-}
-
-function ruleApplies(
-  rule: PhotoRule,
-  input: { swingBoom: boolean; midi: boolean; tiltrotator: TriState; oldSystem: TriState },
-): boolean {
-  switch (rule.when) {
-    case "always":
-      return true;
-    case "swing-boom":
-      return input.swingBoom;
-    case "tiltrotator":
-      return input.tiltrotator === "yes";
-    case "no-tiltrotator":
-      return input.tiltrotator !== "yes";
-    case "old-system":
-      return input.oldSystem === "yes";
-    case "midi":
-      return input.midi;
-    default: {
-      const neverWhen: never = rule.when;
-      return neverWhen;
-    }
-  }
-}
-
-function reasonFor(rule: PhotoRule, tiltrotator: TriState): ReasonKey | undefined {
-  switch (rule.when) {
-    case "always":
-      return undefined;
-    case "swing-boom":
-      return "swingBoom";
-    case "tiltrotator":
-      return rule.needed ? undefined : "tiltYes";
-    case "no-tiltrotator":
-      return tiltrotator === "no" ? "tiltNo" : "tiltNotSure";
-    case "old-system":
-      return "oldSystem";
-    case "midi":
-      return "midi";
-    default: {
-      const neverWhen: never = rule.when;
-      return neverWhen;
-    }
-  }
-}
-
-export type MissingId = "year" | "where" | "who" | "week" | "tiltBrand";
-export type WhereOption = "yard" | "site" | "dealer";
-
-export type MissingField =
-  | { id: Exclude<MissingId, "where">; kind: "number" | "text" | "week" }
-  | { id: "where"; kind: "choice"; options: WhereOption[] };
-
-/**
- * Sales-gap questions. Each phone shows 2 or 3 of these, chosen on load,
- * so a table of colleagues does not all see the same form.
- */
-export const missingFieldPool: MissingField[] = [
-  { id: "year", kind: "number" },
-  { id: "where", kind: "choice", options: ["yard", "site", "dealer"] },
-  { id: "who", kind: "text" },
-  { id: "week", kind: "week" },
-  { id: "tiltBrand", kind: "text" },
+const photoRules: { when: PhotoWhen; photo: PhotoRequest }[] = [
+  { when: "tiltrotator", photo: { id: "rotation-sensor", shape: "standard", example: "/examples/rotation-sensor.jpg" } },
+  { when: "always", photo: { id: "side-left", shape: "wide", example: "/examples/side-left.jpg" } },
+  { when: "always", photo: { id: "side-right", shape: "wide", example: "/examples/side-right.jpg" } },
+  { when: "always", photo: { id: "cab-roof", shape: "standard", example: "/examples/cab-roof.jpg" } },
+  { when: "swing-boom", photo: { id: "swing-joint", shape: "standard", example: "/examples/swing-joint.jpg" } },
+  { when: "tiltrotator", photo: { id: "tiltrotator", shape: "standard", example: "/examples/tiltrotator.jpg" } },
+  { when: "no-tiltrotator", photo: { id: "bucket", shape: "standard", example: "/examples/bucket.jpg" } },
+  { when: "always", photo: { id: "rear", shape: "wide", example: "/examples/rear.jpg" } },
+  {
+    when: "old-system",
+    photo: { id: "old-cab", shape: "standard", example: "/examples/old-cab.jpg", becauseOldSystem: true },
+  },
 ];
 
-export function pickMissingFields(): MissingField[] {
-  const count = Math.random() < 0.5 ? 2 : 3;
-  const shuffled = [...missingFieldPool];
-  for (let i = shuffled.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const current = shuffled[i];
-    shuffled[i] = shuffled[j] ?? current;
-    shuffled[j] = current;
+/**
+ * Server only in practice: it takes the order decisions. The browser gets
+ * the result in the Plan, and adds the old-system photo itself.
+ */
+export function photosForDecisions(decisions: {
+  tiltrotator: boolean;
+  swingBoom: boolean;
+}): PhotoRequest[] {
+  return photoRules
+    .filter((rule) => {
+      switch (rule.when) {
+        case "always":
+          return true;
+        case "tiltrotator":
+          return decisions.tiltrotator;
+        case "no-tiltrotator":
+          return !decisions.tiltrotator;
+        case "swing-boom":
+          return decisions.swingBoom;
+        case "old-system":
+          return false;
+        default: {
+          const never: never = rule.when;
+          return never;
+        }
+      }
+    })
+    .map((rule) => rule.photo);
+}
+
+/** The plan's photos plus the old cab photo when the customer says an old system is fitted. */
+export function photosFor(plan: Plan, oldSystem: TriState | ""): PhotoRequest[] {
+  if (oldSystem !== "yes") return plan.photos;
+  const oldCab = photoRules.filter((rule) => rule.when === "old-system").map((rule) => rule.photo);
+  return [...plan.photos, ...oldCab];
+}
+
+// ---------------------------------------------------------------------------
+// The plan: everything the browser needs to show this order's form.
+// Built on the server from the order (src/lib/plan.ts). Holds the machine
+// facts sales knew, which questions apply, and the photo list. Never the
+// order decisions themselves.
+
+export type Plan = {
+  ref: string;
+  known: {
+    brand: string | null;
+    model: string | null;
+    operatingWeight: number | null;
+    year: number | null;
+    acOnRoof: boolean | null;
+    tiltrotatorBrand: string | null;
+  };
+  askTiltrotatorBrand: boolean;
+  askMachineLocation: boolean;
+  askInstallationWeek: boolean;
+  /** ISO weeks the customer may pick, e.g. "2027-W03". Computed on the server. */
+  weekOptions: string[];
+  photos: PhotoRequest[];
+};
+
+// ---------------------------------------------------------------------------
+// Answers: what the customer fills in. Known values start pre-filled.
+// Everything is a string while editing; the server parses it when saving.
+
+export const checklistIds = ["battery", "fuel", "cab", "parked"] as const;
+export type ChecklistId = (typeof checklistIds)[number];
+
+export type Answers = {
+  brand: string;
+  model: string;
+  operatingWeight: string;
+  year: string;
+  acOnRoof: YesNo | "";
+  tiltrotatorBrand: string;
+  oldSystem: TriState | "";
+  machineLocation: MachineLocation | "";
+  installationWeek: string;
+  contactName: string;
+  contactPhone: string;
+  checklist: Record<ChecklistId, boolean>;
+};
+
+export function initialAnswers(plan: Plan): Answers {
+  const { known } = plan;
+  return {
+    brand: known.brand ?? "",
+    model: known.model ?? "",
+    operatingWeight: known.operatingWeight?.toString() ?? "",
+    year: known.year?.toString() ?? "",
+    acOnRoof: known.acOnRoof === null ? "" : known.acOnRoof ? "yes" : "no",
+    tiltrotatorBrand: known.tiltrotatorBrand ?? "",
+    oldSystem: "",
+    machineLocation: "",
+    installationWeek: "",
+    contactName: "",
+    contactPhone: "",
+    checklist: { battery: false, fuel: false, cab: false, parked: false },
+  };
+}
+
+/** Accepts "9,1" (Danish keyboards) and "9.1". */
+export function parseWeight(value: string): number | null {
+  const number = Number(value.trim().replace(",", "."));
+  return Number.isFinite(number) && number >= 0.5 && number <= 150 ? number : null;
+}
+
+export function isYear(value: string): boolean {
+  return /^(19[5-9]\d|20\d\d)$/.test(value.trim());
+}
+
+export function isPhone(value: string): boolean {
+  return value.replace(/\D/g, "").length >= 8;
+}
+
+export type MissingKey =
+  | "brand"
+  | "model"
+  | "operatingWeight"
+  | "year"
+  | "acOnRoof"
+  | "tiltrotatorBrand"
+  | "oldSystem"
+  | "photos"
+  | "machineLocation"
+  | "installationWeek"
+  | "contactName"
+  | "contactPhone";
+
+/** What still blocks a step. Empty means the customer may go on. */
+export function missingFor(
+  step: number,
+  plan: Plan,
+  answers: Answers,
+  takenPhotos: Set<string>,
+): MissingKey[] {
+  const missing: MissingKey[] = [];
+  if (step === 1) {
+    if (!answers.brand.trim()) missing.push("brand");
+    if (!answers.model.trim()) missing.push("model");
+    if (parseWeight(answers.operatingWeight) === null) missing.push("operatingWeight");
+    if (!isYear(answers.year)) missing.push("year");
+    if (!answers.acOnRoof) missing.push("acOnRoof");
+    if (plan.askTiltrotatorBrand && !answers.tiltrotatorBrand.trim()) missing.push("tiltrotatorBrand");
+    if (!answers.oldSystem) missing.push("oldSystem");
   }
-  const picked = new Set(shuffled.slice(0, count).map((field) => field.id));
-  return missingFieldPool.filter((field) => picked.has(field.id));
+  if (step === 2) {
+    const photos = photosFor(plan, answers.oldSystem);
+    if (photos.some((photo) => !takenPhotos.has(photo.id))) missing.push("photos");
+  }
+  if (step === 3) {
+    if (plan.askMachineLocation && !answers.machineLocation) missing.push("machineLocation");
+    if (plan.askInstallationWeek && !plan.weekOptions.includes(answers.installationWeek)) missing.push("installationWeek");
+    if (!answers.contactName.trim()) missing.push("contactName");
+    if (!isPhone(answers.contactPhone)) missing.push("contactPhone");
+  }
+  return missing;
 }
 
 export function weekParts(value: string): { week: number; year: string } | null {
@@ -257,9 +270,6 @@ export function weekParts(value: string): { week: number; year: string } | null 
   if (!match?.[1] || !match[2]) return null;
   return { year: match[1], week: Number(match[2]) };
 }
-
-export const checklistIds = ["battery", "fuel", "cab", "parked"] as const;
-export type ChecklistId = (typeof checklistIds)[number];
 
 export const nextStepIds = ["kit", "briefing", "date"] as const;
 export type NextStepId = (typeof nextStepIds)[number];
@@ -269,7 +279,7 @@ export const INCENTIVE_TEXT =
   "Complete this before your installation and get a discount on it.";
 
 /**
- * Paste a form URL to show "What's missing in this sketch?" on the last screen.
- * Leave it empty to hide that button.
+ * Paste a form URL or a mailto: link to show a feedback button on the
+ * last screen. Leave it empty to hide that button.
  */
 export const FEEDBACK_URL: string = "";

@@ -279,7 +279,8 @@ h3 {
 
 .segment {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
@@ -330,6 +331,7 @@ h3 {
 }
 
 input[type="text"],
+input[type="tel"],
 input[type="number"],
 input[type="week"],
 textarea,
@@ -1181,4 +1183,55 @@ textarea::placeholder {
   .loader-move {
     transform: translateX(95px);
   }
+}
+
+/* Field state: "Please check" (sales knew it) vs "Missing" (the default .tag). */
+.tag-known {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  font-weight: 500;
+}
+
+.segment-field .field-head {
+  margin-bottom: 8px;
+}
+
+.segment-field .field-head legend {
+  margin-bottom: 0;
+}
+
+.stack-tight {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* What still blocks "Next", shown above the buttons. */
+.bar-missing {
+  grid-column: 1 / -1;
+  color: var(--attention);
+  font-weight: 500;
+}
+
+
+/* Photo card header: icon, title and status on the first row, the example
+   photo under the title, so long Danish titles have room. */
+.photo-head {
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+}
+
+.photo-head h3 {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.photo-head .status {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.photo-head .example-card {
+  grid-column: 2;
+  grid-row: 2;
 }

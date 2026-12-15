@@ -1,75 +1,49 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  defaultAttachments,
-  filledQuoteFields,
-  machineFlags,
-  parseTri,
+  initialAnswers,
+  missingFor,
   photosFor,
-  pickMissingFields,
-  readAudience,
-  type Quote,
-  type AttachmentId,
-  type MissingField,
-  type TriState,
+  type Answers,
+  type Audience,
+  type Plan,
 } from "../lib/data";
 import { useI18n } from "../i18n/i18n";
 import { fill } from "../i18n/strings";
 import {
-  DoneStep,
+  DoneScreen,
+  InstallStep,
   MachineStep,
-  MissingStep,
   PhotosStep,
+  SummaryStep,
   type Shot,
 } from "./ui";
 
 const STEP_COUNT = 4;
 
-export function Wizard({
-  order,
-  search,
-  initialMissingFields,
-}: {
-  order: Quote;
-  search: string;
-  initialMissingFields: MissingField[];
-}) {
+/**
+ * The customer's form. Everything order-specific comes in `plan`, built on
+ * the server. Answers and photos stay in this browser for now; saving them
+ * to a Submission comes in the next step.
+ */
+export function Wizard({ plan, audience }: { plan: Plan; audience: Audience }) {
   const mainRef = useRef<HTMLElement | null>(null);
-  const launch = useMemo(
-    () => ({ quote: order, audience: readAudience(search) }),
-    [order, search],
-  );
   const { copy, lang, setLang } = useI18n();
   const [step, setStep] = useState(1);
-  const [attachments, setAttachments] = useState(defaultAttachments);
-  const [otherAttachments, setOtherAttachments] = useState("");
-  const [antenna, setAntenna] = useState("");
-  const [screen, setScreen] = useState("");
-  const [correction, setCorrection] = useState("");
+  const [answers, setAnswers] = useState<Answers>(() => initialAnswers(plan));
   const [shots, setShots] = useState<Record<string, Shot>>({});
-  const [missingFields, setMissingFields] =
-    useState<MissingField[]>(initialMissingFields);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [checks, setChecks] = useState<Record<string, boolean>>({});
-  const [completedAt, setCompletedAt] = useState<string | null>(null);
+  const [showMissing, setShowMissing] = useState(false);
+  const [sent, setSent] = useState(false);
 
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0, left: 0 });
-  }, [step]);
+  }, [step, sent]);
 
-  const flags = machineFlags(launch.quote.machine);
-  const quoteTilt = parseTri(launch.quote.tiltrotator);
-  const tiltrotator = quoteTilt ?? attachments.tiltrotator;
-  const photos = photosFor({
-    swingBoom: flags.swingBoom,
-    midi: flags.midi,
-    tiltrotator,
-    oldSystem: attachments.oldSystem,
-  });
-  const quoteFields = filledQuoteFields(launch.quote);
+  const photos = photosFor(plan, answers.oldSystem);
+  const missing = missingFor(step, plan, answers, new Set(Object.keys(shots)));
 
-  function setAttachment(id: AttachmentId, value: TriState) {
-    setAttachments((current) => ({ ...current, [id]: value }));
+  function change(patch: Partial<Answers>) {
+    setAnswers((current) => ({ ...current, ...patch }));
   }
 
   function takePhoto(id: string, file: File) {
@@ -77,74 +51,39 @@ export function Wizard({
     setShots((current) => {
       const previous = current[id]?.url;
       if (previous) URL.revokeObjectURL(previous);
-      return { ...current, [id]: { status: "done", url } };
+      return { ...current, [id]: { url } };
     });
   }
 
-  function removePhoto(id: string) {
-    setShots((current) => {
-      const previous = current[id]?.url;
-      if (previous) URL.revokeObjectURL(previous);
-      const next = { ...current };
-      delete next[id];
-      return next;
-    });
-  }
-
-  function skipPhoto(id: string) {
-    setShots((current) => {
-      const previous = current[id]?.url;
-      if (previous) URL.revokeObjectURL(previous);
-      return { ...current, [id]: { status: "skipped" } };
-    });
+  function goTo(next: number) {
+    setShowMissing(false);
+    setStep(next);
   }
 
   function goNext() {
-    setStep((current) => {
-      const next = Math.min(STEP_COUNT, current + 1);
-      if (next === STEP_COUNT) setCompletedAt(new Date().toISOString());
-      return next;
-    });
-  }
-
-  function startOver() {
-    setShots((current) => {
-      for (const shot of Object.values(current)) {
-        if (shot.url) URL.revokeObjectURL(shot.url);
-      }
-      return {};
-    });
-    setAttachments(defaultAttachments());
-    setOtherAttachments("");
-    setAntenna("");
-    setScreen("");
-    setCorrection("");
-    setMissingFields(pickMissingFields());
-    setAnswers({});
-    setChecks({});
-    setCompletedAt(null);
-    setStep(1);
+    if (missing.length > 0) {
+      setShowMissing(true);
+      return;
+    }
+    if (step < STEP_COUNT) goTo(step + 1);
+    else setSent(true); // Saving to the server comes in the next step.
   }
 
   return (
     <div className="app">
       <div className="top">
-        <p className="banner">{copy.banner}</p>
         <header className="header">
           <div className="header-row">
             <h1>{copy.title}</h1>
-            <p id="step-heading" aria-live="polite" aria-atomic="true">
-              {fill(copy.step, { step, total: STEP_COUNT })}
-            </p>
+            {sent ? null : (
+              <p id="step-heading" aria-live="polite" aria-atomic="true">
+                {fill(copy.step, { step, total: STEP_COUNT })}
+              </p>
+            )}
           </div>
           <div className="header-meta">
-            <p className="quote-ref">
-              {fill(copy.quoteRef, { ref: launch.quote.ref })}
-            </p>
-            <div
-              className="lang-switch"
-              role="group"
-              aria-label={copy.language}>
+            <p className="quote-ref">{fill(copy.orderRef, { ref: plan.ref })}</p>
+            <div className="lang-switch" role="group" aria-label={copy.language}>
               <button
                 type="button"
                 className={lang === "en" ? "is-selected" : undefined}
@@ -161,96 +100,52 @@ export function Wizard({
               </button>
             </div>
           </div>
-          <div
-            className="progress"
-            role="progressbar"
-            aria-valuemin={1}
-            aria-valuemax={STEP_COUNT}
-            aria-valuenow={step}
-            aria-labelledby="step-heading">
-            <span style={{ width: `${(step / STEP_COUNT) * 100}%` }} />
-          </div>
+          {sent ? null : (
+            <div
+              className="progress"
+              role="progressbar"
+              aria-valuemin={1}
+              aria-valuemax={STEP_COUNT}
+              aria-valuenow={step}
+              aria-labelledby="step-heading">
+              <span style={{ width: `${(step / STEP_COUNT) * 100}%` }} />
+            </div>
+          )}
         </header>
       </div>
 
       <main ref={mainRef} className="main">
-        {step === 1 ? (
-          <MachineStep
-            audience={launch.audience}
-            fields={quoteFields}
-            askTilt={quoteTilt === null}
-            askAntenna={launch.quote.antenna.trim() === ""}
-            askScreen={launch.quote.screen.trim() === ""}
-            attachments={attachments}
-            onAttachment={setAttachment}
-            other={otherAttachments}
-            onOther={setOtherAttachments}
-            antenna={antenna}
-            onAntenna={setAntenna}
-            screen={screen}
-            onScreen={setScreen}
-            correction={correction}
-            onCorrection={setCorrection}
-          />
-        ) : null}
-        {step === 2 ? (
-          <PhotosStep
-            photos={photos}
-            shots={shots}
-            onTake={takePhoto}
-            onRemove={removePhoto}
-            onSkip={skipPhoto}
-          />
-        ) : null}
-        {step === 3 ? (
-          <MissingStep
-            fields={missingFields}
-            answers={answers}
-            onAnswer={(id, value) => {
-              setAnswers((current) => ({ ...current, [id]: value }));
-            }}
-            checks={checks}
-            onCheck={(id, checked) => {
-              setChecks((current) => ({ ...current, [id]: checked }));
-            }}
-          />
-        ) : null}
-        {step === 4 ? (
-          <DoneStep
-            quote={launch.quote}
-            audience={launch.audience}
-            lang={lang}
-            attachments={attachments}
-            tiltrotator={tiltrotator}
-            other={otherAttachments}
-            antenna={antenna}
-            screen={screen}
-            correction={correction}
-            photos={photos}
-            shots={shots}
-            fields={missingFields}
-            answers={answers}
-            checks={checks}
-            completedAt={completedAt}
-            onStartOver={startOver}
-          />
-        ) : null}
+        {sent ? (
+          <DoneScreen />
+        ) : (
+          <>
+            {step === 1 ? <MachineStep audience={audience} plan={plan} answers={answers} onChange={change} /> : null}
+            {step === 2 ? <PhotosStep photos={photos} shots={shots} onTake={takePhoto} /> : null}
+            {step === 3 ? <InstallStep plan={plan} answers={answers} onChange={change} /> : null}
+            {step === 4 ? <SummaryStep plan={plan} answers={answers} photos={photos} shots={shots} /> : null}
+          </>
+        )}
       </main>
 
-      <div className="bar">
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() => setStep((current) => Math.max(1, current - 1))}
-          disabled={step === 1}>
-          {copy.back}
-        </button>
-        {step < STEP_COUNT ? (
-          <button type="button" className="btn btn-primary" onClick={goNext}>
-            {step === 3 ? copy.send : copy.next}
+      {sent ? null : (
+        <div className="bar">
+          {showMissing && missing.length > 0 ? (
+            <p className="bar-missing" role="alert">
+              {copy.stillMissing} {missing.map((key) => copy.missing[key]).join(", ")}
+            </p>
+          ) : null}
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => goTo(Math.max(1, step - 1))}
+            disabled={step === 1}>
+            {copy.back}
           </button>
-        ) : null}
-      </div>
+          <button type="button" className="btn btn-primary" onClick={goNext}>
+            {step === STEP_COUNT ? copy.send : copy.next}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -4,8 +4,8 @@ import { Loader } from "@/app/components/Loader";
 import { Wizard } from "@/app/components/Wizard";
 import { I18nProvider } from "@/app/i18n/i18n";
 import { copyFor, initialLang, type Locale } from "@/app/i18n/strings";
-import { pickMissingFields } from "@/app/lib/data";
-import { resolveLink, type CustomerOrder, type LinkLookup } from "@/lib/links";
+import { readAudience } from "@/app/lib/data";
+import { resolveLink, type LinkLookup } from "@/lib/links";
 
 export default function PrepPage({
   params,
@@ -29,42 +29,21 @@ async function PrepWizard({
   const search = toSearch(await searchParams);
   const lang = initialLang(search);
   // io() tells Next.js everything below must be fresh for every request,
-  // not saved in the prerendered page: the link check and the random questions.
+  // not saved in the prerendered page.
   await io();
 
   // The order comes from the token only. Expiry and revocation are checked
   // on every request. Opening the page does not mark the link OPENED
   // (email scanners open links); that happens on the first real action.
+  // The plan holds only what the customer may see: no order decisions.
   const link = await resolveLink(token);
   if (link.state !== "ok") return <LinkProblem state={link.state} lang={lang} />;
 
-  // Pick the random questions here on the server, so the server render
-  // and the browser render show the same ones.
-  const missingFields = pickMissingFields();
   return (
     <I18nProvider lang={lang}>
-      <Wizard
-        order={sketchOrder(link.order)}
-        search={search}
-        initialMissingFields={missingFields}
-      />
+      <Wizard plan={link.plan} audience={readAudience(search)} />
     </I18nProvider>
   );
-}
-
-// Temporary bridge to the wizard from the sketch, until it is rebuilt around
-// the questions in CLAUDE.md. Only machine facts are passed; the order
-// decisions stay on the server, so the old wizard still asks its own
-// tiltrotator, antenna and screen questions for now.
-function sketchOrder(order: CustomerOrder) {
-  const { brand, model } = order.facts;
-  return {
-    ref: order.ref,
-    machine: [brand, model].filter(Boolean).join(" "),
-    tiltrotator: "",
-    antenna: "",
-    screen: "",
-  };
 }
 
 function LinkProblem({
