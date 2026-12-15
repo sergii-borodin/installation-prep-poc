@@ -4,7 +4,7 @@
 // GET: show the saved photo. The store is private, so it is streamed from
 //      Blob through here after the link is checked.
 import { BlobNotFoundError, del, get, head } from "@vercel/blob";
-import { db } from "@/lib/db";
+import { TRANSACTION_OPTIONS, db } from "@/lib/db";
 import { resolveLink } from "@/lib/links";
 import { PHOTO_CONTENT_TYPE, PHOTO_MAX_BYTES, isPhotoPathname, isPhotoSlot } from "@/lib/photos";
 import { linkProblem, problem } from "@/lib/prep-request";
@@ -55,7 +55,7 @@ export async function PUT(request: Request, ctx: Context) {
       data: { status: "OPENED", openedAt: new Date() },
     });
     return { ok: true as const, oldPathname: submission.photos[0]?.pathname };
-  });
+  }, TRANSACTION_OPTIONS);
 
   if (!replaced.ok) {
     await del(pathname);

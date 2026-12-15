@@ -4,7 +4,7 @@
 // - the order becomes INFO_RECEIVED. That status is the only order change a
 //   customer action causes; staff apply the answers themselves after review.
 import { readSubmission } from "@/lib/answers";
-import { db } from "@/lib/db";
+import { TRANSACTION_OPTIONS, db } from "@/lib/db";
 import { requiredSlots } from "@/lib/photos";
 import { problem, readPrepRequest } from "@/lib/prep-request";
 
@@ -54,7 +54,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/prep/[token
       data: { status: "INFO_RECEIVED" },
     });
     return true;
-  });
+  }, TRANSACTION_OPTIONS);
 
   if (!sent) return problem(410, "submitted");
   return Response.json({ state: "submitted" }, { headers: { "Cache-Control": "no-store" } });

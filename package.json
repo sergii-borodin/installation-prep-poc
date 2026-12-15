@@ -10,7 +10,9 @@
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "order:create": "tsx scripts/create-order.ts",
+    "order:reset": "tsx scripts/reset-order.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

@@ -27,6 +27,9 @@ Quotes are out of scope: the prototype starts at the order. In the real process 
 - `src/app/i18n/` - `strings.ts` (all text, Danish and English), `i18n.tsx` (language context)
 - `src/app/api/...` - route handlers; the customer side talks to data only through these
 - `prisma/schema.prisma` - data model; `prisma.config.ts` - CLI connection; `src/lib/db.ts` - Prisma client
+- `scripts/` - command-line tools for staff until the portal can do it:
+  - `npm run order:create -- --system 3D --screen 10 --antenna roof --tiltrotator yes --swing-boom no [--brand CAT --model 320 ...] [--customer "Name"]` creates one order and prints its link (the seed would wipe everything)
+  - `npm run order:reset -- SO-1001` puts an order back to "link sent, nothing answered" and deletes its photos
 
 ## Data model
 

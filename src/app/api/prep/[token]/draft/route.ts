@@ -2,7 +2,7 @@
 // The first save is the customer's first real action, so it marks the link
 // OPENED (page loads do not: email scanners open links).
 // Never writes to the order.
-import { db } from "@/lib/db";
+import { TRANSACTION_OPTIONS, db } from "@/lib/db";
 import { problem, readPrepRequest } from "@/lib/prep-request";
 
 export async function PUT(request: Request, ctx: RouteContext<"/api/prep/[token]/draft">) {
@@ -30,7 +30,7 @@ export async function PUT(request: Request, ctx: RouteContext<"/api/prep/[token]
       data: { status: "OPENED", openedAt: new Date() },
     });
     return true;
-  });
+  }, TRANSACTION_OPTIONS);
 
   if (!saved) return problem(410, "submitted");
   return Response.json({ state: "saved" }, { headers: { "Cache-Control": "no-store" } });

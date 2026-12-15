@@ -21,3 +21,9 @@ export const db = globalForPrisma.prisma ?? createClient();
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = db;
 }
+
+/**
+ * For interactive transactions. Prisma's default 5 s limit is too tight when
+ * Neon is waking up from sleep, which happens after a few idle minutes.
+ */
+export const TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 15_000 };
