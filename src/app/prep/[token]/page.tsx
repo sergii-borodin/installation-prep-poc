@@ -41,7 +41,13 @@ async function PrepWizard({
 
   return (
     <I18nProvider lang={lang}>
-      <Wizard plan={link.plan} audience={readAudience(search)} />
+      <Wizard
+        token={token}
+        plan={link.plan}
+        draft={link.draft}
+        savedPhotos={link.photos}
+        audience={readAudience(search)}
+      />
     </I18nProvider>
   );
 }

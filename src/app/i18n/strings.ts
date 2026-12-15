@@ -40,7 +40,10 @@ const en = {
   back: "Back",
   next: "Next",
   send: "Send",
+  sending: "Sending…",
+  sendFailed: "Could not send. Check your connection and try again.",
   stillMissing: "Please fill in:",
+  saveState: { saving: "Saving…", saved: "Saved", failed: "Not saved – check your connection" },
 
   // Step 1
   headline: "Save a day on your installation",
@@ -76,6 +79,9 @@ const en = {
   retake: "Retake",
   statusDone: "Done",
   statusTodo: "To do",
+  statusUploading: "Uploading…",
+  statusFailed: "Not uploaded",
+  tryAgain: "Try again",
   photoAlt: "Photo: {title}",
   becauseOldSystem: "Added because an old machine-control system is fitted",
   photosText: {
@@ -220,7 +226,10 @@ const da: typeof en = {
   back: "Tilbage",
   next: "Næste",
   send: "Send",
+  sending: "Sender…",
+  sendFailed: "Kunne ikke sende. Tjek forbindelsen og prøv igen.",
   stillMissing: "Udfyld venligst:",
+  saveState: { saving: "Gemmer…", saved: "Gemt", failed: "Ikke gemt – tjek forbindelsen" },
 
   headline: "Spar en dag på monteringen",
   introCustomer:
@@ -253,6 +262,9 @@ const da: typeof en = {
   takePhoto: "Tag billede",
   retake: "Tag om",
   statusDone: "Færdig",
+  statusUploading: "Uploader…",
+  statusFailed: "Ikke uploadet",
+  tryAgain: "Prøv igen",
   statusTodo: "Mangler",
   photoAlt: "Billede: {title}",
   becauseOldSystem: "Med fordi der sidder et gammelt maskinstyringssystem",
