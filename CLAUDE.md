@@ -14,7 +14,7 @@ Quotes are out of scope: the prototype starts at the order. In the real process 
 
 - Next.js 16 (App Router, TypeScript), one app, deployed on Vercel
 - PostgreSQL on Neon, Prisma ORM 7 with `@prisma/adapter-neon` (pin all Prisma packages to `@7`)
-- Photos: compressed in the browser, uploaded straight to Vercel Blob (client upload), URL saved in the database
+- Photos: compressed in the browser (JPEG, 1600 px), uploaded straight to a **private** Vercel Blob store (client upload), pathname saved in the database; shown only through a route that checks the link (`/api/prep/[token]/photos/[slot]`)
 - Plain CSS in `src/app/globals.css` (no Tailwind)
 
 ## Structure

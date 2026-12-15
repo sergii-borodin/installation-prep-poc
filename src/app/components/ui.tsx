@@ -22,8 +22,12 @@ import {
 import { useI18n } from "../i18n/i18n";
 import { fill, type Copy } from "../i18n/strings";
 
-/** A photo taken on this phone. Uploading comes in a later step. */
-export type Shot = { url: string };
+/**
+ * A photo for one slot. `url` is a preview on this phone while uploading,
+ * or our photo route once saved. Only "saved" photos count as taken.
+ */
+export type Shot = { url: string; state: ShotState };
+export type ShotState = "uploading" | "saved" | "failed";
 
 type OnChange = (patch: Partial<Answers>) => void;
 
@@ -159,10 +163,12 @@ export function PhotosStep({
   photos,
   shots,
   onTake,
+  onRetry,
 }: {
   photos: PhotoRequest[];
   shots: Record<string, Shot>;
   onTake: (id: string, file: File) => void;
+  onRetry: (id: string) => void;
 }) {
   const { copy } = useI18n();
   const [openId, setOpenId] = useState<string | null>(null);
@@ -175,7 +181,8 @@ export function PhotosStep({
       <ul className="photo-list">
         {photos.map((photo) => {
           const text = copy.photosText[photo.id];
-          const url = shots[photo.id]?.url;
+          const shot = shots[photo.id];
+          const url = shot?.url;
           return (
             <li key={photo.id} className="photo-block">
               <article className="card">
@@ -185,11 +192,16 @@ export function PhotosStep({
                   </span>
                   <h3>{text.title}</h3>
                   <ExamplePhoto src={photo.example} alt="" className="example-card" fallback={copy.exampleComing} />
-                  <Status done={Boolean(url)} />
+                  <Status state={shot?.state ?? "todo"} />
                 </div>
                 <p className="tip">{text.tip}</p>
                 {url ? <img className="thumb" src={url} alt={fill(copy.photoAlt, { title: text.title })} /> : null}
                 <div className="actions">
+                  {shot?.state === "failed" ? (
+                    <button type="button" className="btn btn-primary" onClick={() => onRetry(photo.id)}>
+                      {copy.tryAgain}
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     className={url ? "btn btn-secondary" : "btn btn-primary"}
@@ -573,9 +585,15 @@ function SummaryBlock({ title, rows, empty }: { title: string; rows: [string, st
   );
 }
 
-function Status({ done }: { done: boolean }) {
+function Status({ state }: { state: ShotState | "todo" }) {
   const { copy } = useI18n();
-  return done ? (
+  if (state === "uploading") {
+    return <span className="status status-todo">{copy.statusUploading}</span>;
+  }
+  if (state === "failed") {
+    return <span className="status status-failed">{copy.statusFailed}</span>;
+  }
+  return state === "saved" ? (
     <span className="status status-done">
       <IconCheck />
       {copy.statusDone}
