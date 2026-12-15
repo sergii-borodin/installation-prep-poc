@@ -41,7 +41,7 @@ export const brands = [
 /** A few common models per brand. Full lists belong in the real system. */
 export const modelsByBrand: Record<string, string[]> = {
   Volvo: ["ECR88D", "EC140E", "EC220E", "EW160E"],
-  CAT: ["308 CR", "313", "320", "M318"],
+  CAT: ["308 CR", "313", "320", "M318", "D6"], // D6 is a dozer: see isCatD6
   Komatsu: ["PC138US", "PC210LC", "PW160"],
   Hitachi: ["ZX85US", "ZX135US", "ZX210LC"],
   JCB: ["86C-2", "131X", "220X"],
@@ -59,8 +59,9 @@ export const modelsByBrand: Record<string, string[]> = {
 export const tiltrotatorBrands = ["Engcon", "Rototilt", "Steelwrist"];
 
 // ---------------------------------------------------------------------------
-// Photos. Chosen from the order decisions (on the server) and the customer's
-// old-system answer, never by matching words in text.
+// Photos. Chosen from the order decisions (on the server) and, for the
+// Cat D6 dozer, from the brand and model picked in the lists. Never by
+// matching words in free text.
 
 export type PhotoId =
   | "rotation-sensor"
@@ -68,47 +69,60 @@ export type PhotoId =
   | "side-right"
   | "cab-roof"
   | "swing-joint"
-  | "tiltrotator"
-  | "bucket"
-  | "rear"
-  | "old-cab";
+  | "tiltrotator-plate"
+  | "power-point"
+  | "d6-connector";
 
 export type PhotoShape = "wide" | "standard";
 
-type PhotoWhen =
-  | "always"
-  | "tiltrotator"
-  | "no-tiltrotator"
-  | "swing-boom"
-  | "old-system";
+type PhotoWhen = "always" | "tiltrotator" | "swing-boom" | "cat-d6";
 
 export type PhotoRequest = {
   id: PhotoId;
   shape: PhotoShape;
-  /** Drop a matching file in public/examples. A missing file shows a placeholder. */
+  /**
+   * Example picture in public/examples: simple drawings that show what to
+   * frame. Replace one with a real photo (same name, any image type) when
+   * there is a good one. A missing file shows a placeholder.
+   */
   example?: string;
+  /** Excavator parts: not asked when the machine is a Cat D6 dozer. */
+  excavatorOnly?: boolean;
   /** Only photos added by the customer's own answer say why. */
-  becauseOldSystem?: boolean;
+  becauseCatD6?: boolean;
 };
 
 const photoRules: { when: PhotoWhen; photo: PhotoRequest }[] = [
-  { when: "tiltrotator", photo: { id: "rotation-sensor", shape: "standard", example: "/examples/rotation-sensor.jpg" } },
-  { when: "always", photo: { id: "side-left", shape: "wide", example: "/examples/side-left.jpg" } },
-  { when: "always", photo: { id: "side-right", shape: "wide", example: "/examples/side-right.jpg" } },
-  { when: "always", photo: { id: "cab-roof", shape: "standard", example: "/examples/cab-roof.jpg" } },
-  { when: "swing-boom", photo: { id: "swing-joint", shape: "standard", example: "/examples/swing-joint.jpg" } },
-  { when: "tiltrotator", photo: { id: "tiltrotator", shape: "standard", example: "/examples/tiltrotator.jpg" } },
-  { when: "no-tiltrotator", photo: { id: "bucket", shape: "standard", example: "/examples/bucket.jpg" } },
-  { when: "always", photo: { id: "rear", shape: "wide", example: "/examples/rear.jpg" } },
   {
-    when: "old-system",
-    photo: { id: "old-cab", shape: "standard", example: "/examples/old-cab.jpg", becauseOldSystem: true },
+    when: "tiltrotator",
+    photo: { id: "rotation-sensor", shape: "standard", example: "/examples/rotation-sensor.svg", excavatorOnly: true },
+  },
+  { when: "always", photo: { id: "side-left", shape: "wide", example: "/examples/side-left.svg" } },
+  { when: "always", photo: { id: "side-right", shape: "wide", example: "/examples/side-right.svg" } },
+  { when: "always", photo: { id: "cab-roof", shape: "standard", example: "/examples/cab-roof.svg" } },
+  {
+    when: "swing-boom",
+    photo: { id: "swing-joint", shape: "standard", example: "/examples/swing-joint.svg", excavatorOnly: true },
+  },
+  {
+    when: "tiltrotator",
+    photo: { id: "tiltrotator-plate", shape: "standard", example: "/examples/tiltrotator-plate.svg", excavatorOnly: true },
+  },
+  { when: "always", photo: { id: "power-point", shape: "standard", example: "/examples/power-point.svg" } },
+  {
+    when: "cat-d6",
+    photo: { id: "d6-connector", shape: "standard", example: "/examples/d6-connector.svg", becauseCatD6: true },
   },
 ];
 
+/** The Cat D6 dozer, picked from the brand and model lists (not typed as "Other"). */
+export function isCatD6(machine: { brand: string; model: string }): boolean {
+  return machine.brand === "CAT" && machine.model === "D6";
+}
+
 /**
  * Server only in practice: it takes the order decisions. The browser gets
- * the result in the Plan, and adds the old-system photo itself.
+ * the result in the Plan, and adjusts it for a Cat D6 itself.
  */
 export function photosForDecisions(decisions: {
   tiltrotator: boolean;
@@ -121,11 +135,9 @@ export function photosForDecisions(decisions: {
           return true;
         case "tiltrotator":
           return decisions.tiltrotator;
-        case "no-tiltrotator":
-          return !decisions.tiltrotator;
         case "swing-boom":
           return decisions.swingBoom;
-        case "old-system":
+        case "cat-d6":
           return false;
         default: {
           const never: never = rule.when;
@@ -136,11 +148,16 @@ export function photosForDecisions(decisions: {
     .map((rule) => rule.photo);
 }
 
-/** The plan's photos plus the old cab photo when the customer says an old system is fitted. */
-export function photosFor(plan: Plan, oldSystem: TriState | ""): PhotoRequest[] {
-  if (oldSystem !== "yes") return plan.photos;
-  const oldCab = photoRules.filter((rule) => rule.when === "old-system").map((rule) => rule.photo);
-  return [...plan.photos, ...oldCab];
+/** The photo for the Cat D6 dozer's connector, added by the customer's answer. */
+export const catD6Photos = photoRules.filter((rule) => rule.when === "cat-d6").map((rule) => rule.photo);
+
+/**
+ * The photos to ask for: the plan's photos, or for a Cat D6 the same without
+ * the excavator parts and with the armrest connector.
+ */
+export function photosFor(plan: Plan, machine: { brand: string; model: string }): PhotoRequest[] {
+  if (!isCatD6(machine)) return plan.photos;
+  return [...plan.photos.filter((photo) => !photo.excavatorOnly), ...catD6Photos];
 }
 
 // ---------------------------------------------------------------------------
@@ -253,7 +270,7 @@ export function missingFor(
     if (!answers.oldSystem) missing.push("oldSystem");
   }
   if (step === 2) {
-    const photos = photosFor(plan, answers.oldSystem);
+    const photos = photosFor(plan, answers);
     if (photos.some((photo) => !takenPhotos.has(photo.id))) missing.push("photos");
   }
   if (step === 3) {

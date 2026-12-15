@@ -83,7 +83,7 @@ const en = {
   statusFailed: "Not uploaded",
   tryAgain: "Try again",
   photoAlt: "Photo: {title}",
-  becauseOldSystem: "Added because an old machine-control system is fitted",
+  becauseCatD6: "Added because the machine is a Cat D6",
   photosText: {
     "rotation-sensor": {
       title: "Tiltrotator rotation sensor",
@@ -98,28 +98,24 @@ const en = {
       tip: "Step back so the whole machine fits.",
     },
     "cab-roof": {
-      title: "Cab roof",
-      tip: "Show the whole roof and anything mounted on it, such as an AC unit. Only take it from a safe spot.",
+      title: "Cab roof, from above",
+      tip: "Show the roof and railing, with any AC unit, beacon or lights. It shows where the antennas can go: roof, railing or mast. Only take it from a safe spot.",
     },
     "swing-joint": {
-      title: "Boom and swing joint",
-      tip: "Get close to where the boom turns.",
+      title: "Boom foot and swing joint",
+      tip: "Take it from the side. This is where the boom and swing sensors go.",
     },
-    tiltrotator: {
-      title: "Tiltrotator and hoses",
-      tip: "Include the hoses where they meet the attachment.",
+    "tiltrotator-plate": {
+      title: "Tiltrotator type plate",
+      tip: "Get close, so make, model and serial number can be read. Engcon needs the serial number.",
     },
-    bucket: {
-      title: "Bucket or attachment",
-      tip: "Show the attachment that is on the machine now.",
+    "power-point": {
+      title: "Power point",
+      tip: "Show the fuse box or a power socket. It tells us if the machine is 12 or 24 V and where to take power from.",
     },
-    rear: {
-      title: "Rear and counterweight",
-      tip: "Stand behind the machine, a few steps back.",
-    },
-    "old-cab": {
-      title: "Old display and wiring in the cab",
-      tip: "Show the old display and where its cables go.",
+    "d6-connector": {
+      title: "Connector under the armrest",
+      tip: "Show the connector under the armrest, with the cover off if it has one.",
     },
   } satisfies Record<PhotoId, { title: string; tip: string }>,
 
@@ -267,7 +263,7 @@ const da: typeof en = {
   tryAgain: "Prøv igen",
   statusTodo: "Mangler",
   photoAlt: "Billede: {title}",
-  becauseOldSystem: "Med fordi der sidder et gammelt maskinstyringssystem",
+  becauseCatD6: "Med, fordi maskinen er en Cat D6",
   photosText: {
     "rotation-sensor": {
       title: "Rotationssensor på tiltrotatoren",
@@ -282,28 +278,24 @@ const da: typeof en = {
       tip: "Gå så langt tilbage, at hele maskinen er med.",
     },
     "cab-roof": {
-      title: "Taget på førerhuset",
-      tip: "Vis hele taget og det, der sidder på det, for eksempel aircondition. Tag kun billedet et sikkert sted fra.",
+      title: "Førerhusets tag, oppefra",
+      tip: "Vis taget og rækværket med eventuel aircondition, rotorblink eller lygter. Så kan vi se, hvor antennerne kan sidde: på taget, rækværket eller en mast. Tag kun billedet et sikkert sted fra.",
     },
     "swing-joint": {
-      title: "Bom og svingled",
-      tip: "Gå tæt på dér, hvor bommen drejer.",
+      title: "Bommens fod og svingled",
+      tip: "Tag det fra siden. Her skal bom- og svingsensorerne sidde.",
     },
-    tiltrotator: {
-      title: "Tiltrotator og slanger",
-      tip: "Få slangerne med dér, hvor de møder redskabet.",
+    "tiltrotator-plate": {
+      title: "Tiltrotatorens typeskilt",
+      tip: "Gå tæt på, så mærke, model og serienummer kan læses. Engcon skal bruge serienummeret.",
     },
-    bucket: {
-      title: "Skovl eller redskab",
-      tip: "Vis det redskab, der sidder på maskinen nu.",
+    "power-point": {
+      title: "Strømudtag",
+      tip: "Vis sikringsboksen eller en stikkontakt. Så kan vi se, om maskinen kører 12 eller 24 V, og hvor strømmen kan tages fra.",
     },
-    rear: {
-      title: "Bagende og kontravægt",
-      tip: "Stil dig bag maskinen, et par skridt væk.",
-    },
-    "old-cab": {
-      title: "Gammelt display og ledninger i førerhuset",
-      tip: "Vis det gamle display, og hvor kablerne går hen.",
+    "d6-connector": {
+      title: "Stik under armlænet",
+      tip: "Vis stikket under armlænet, uden dæksel, hvis der er et.",
     },
   },
 

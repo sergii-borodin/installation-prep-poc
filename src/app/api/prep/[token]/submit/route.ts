@@ -25,7 +25,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/prep/[token
     select: { slot: true },
   });
   const savedSlots = new Set(saved.map((photo) => photo.slot));
-  if (requiredSlots(link.plan, checked.value.oldSystem).some((slot) => !savedSlots.has(slot))) {
+  if (requiredSlots(link.plan, checked.value.machine).some((slot) => !savedSlots.has(slot))) {
     return problem(422, "missing", { missing: ["photos"] });
   }
 

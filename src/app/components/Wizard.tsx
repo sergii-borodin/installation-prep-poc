@@ -81,7 +81,7 @@ export function Wizard({
     mainRef.current?.scrollTo({ top: 0, left: 0 });
   }, [step, sent]);
 
-  const photos = photosFor(plan, answers.oldSystem);
+  const photos = photosFor(plan, answers);
   const savedSlots = new Set(Object.keys(shots).filter((id) => shots[id]?.state === "saved"));
   const missing = missingFor(step, plan, answers, savedSlots);
 

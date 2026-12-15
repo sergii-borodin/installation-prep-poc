@@ -210,7 +210,7 @@ export function PhotosStep({
                   </button>
                 </div>
               </article>
-              {photo.becauseOldSystem ? <p className="reason">{copy.becauseOldSystem}</p> : null}
+              {photo.becauseCatD6 ? <p className="reason">{copy.becauseCatD6}</p> : null}
             </li>
           );
         })}

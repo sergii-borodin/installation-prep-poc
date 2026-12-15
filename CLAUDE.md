@@ -86,25 +86,26 @@ Choice lists put "Other – write it" last and allow free text when chosen.
 | Year | Year | |
 | AC unit on the cab roof | Yes / No | Affects antenna and mount placement |
 | Tiltrotator brand | Engcon, Rototilt, Steelwrist + Other | Only if the order's tiltrotator = Yes |
-| Old machine-control system fitted | Yes / No / Not sure | Not on the order; always asked. Drives the old cab photo |
+| Old machine-control system fitted | Yes / No / Not sure | Not on the order; always asked |
 
 Yes / No / Not sure questions start empty, not on "Not sure", so an unanswered question is never mistaken for an answer.
 
 ### Step 2: Photos
 
-Chosen on the server from the order decisions, plus the customer's old-system answer; never by matching words in text. One photo per slot, a retake replaces it, no skip button.
+Chosen on the server from the order decisions, plus the customer's brand and model choice for the Cat D6 dozer; never by matching words in text. One photo per slot, a retake replaces it, no skip button. Each slot has an example drawing in `public/examples/`.
 
-| Photo | Asked when |
-|---|---|
-| Rotation sensor (shown first) | Order: tiltrotator = Yes |
-| Whole machine, left side | Always |
-| Whole machine, right side | Always |
-| Cab roof | Always (antenna goes there; shows any AC unit) |
-| Boom and swing joint | Order: swing boom = Yes |
-| Tiltrotator and hoses | Order: tiltrotator = Yes |
-| Bucket or attachment | Order: tiltrotator = No |
-| Rear and counterweight | Always |
-| Old display and wiring in the cab | Customer answer: old system = Yes |
+| Photo | What to show | Why | Asked when |
+|---|---|---|---|
+| Rotation sensor (shown first) | Where the cable comes out of the tiltrotator | | Order: tiltrotator = Yes |
+| Whole machine, left side | The whole machine | | Always |
+| Whole machine, right side | The whole machine | | Always |
+| Cab roof, from above | Roof and railing, with any AC unit, beacon or lights | Where the antennas go: roof, railing or mast | Always |
+| Boom foot and swing joint | Side view | Where the boom and swing sensors go | Order: swing boom = Yes |
+| Tiltrotator type plate | Readable close-up | Make, model and serial number (Engcon needs the serial) | Order: tiltrotator = Yes |
+| Power point | Fuse box or power socket | 12 or 24 V, and where to take power from | Always |
+| Connector under the armrest | The connector under the armrest | Connection point on this machine | Customer picks brand CAT, model D6 (dozer) |
+
+For a Cat D6 the excavator photos (rotation sensor, boom foot, tiltrotator plate) are not asked. "D6" is in the CAT model list; a D6 typed as "Other" does not count.
 
 ### Step 3: Installation and readiness
 
