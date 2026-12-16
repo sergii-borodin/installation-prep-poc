@@ -53,7 +53,7 @@ How customer answers reach the order:
 
 ## Order decisions
 
-Decided by sales at the quote stage and fixed when the order is created. They set the price and they shape the installation. After the order exists they are not negotiated or changed through the customer app; the only price topic left is the discount.
+Decided by sales at the quote stage and fixed when the order is created. They set the price and they shape the installation. After the order exists they are not negotiated or changed through the customer app.
 
 | Decision | Options |
 |---|---|
@@ -147,7 +147,7 @@ The seed orders vary the order decisions too (with and without tiltrotator and s
 ## Product decisions
 
 - The link is sent once the order exists. Greeting: "Thank you for choosing Unicontrol".
-- Price is settled when the order is created. The customer app never reopens it; the only price-related message is the discount for completing the preparation.
+- Price is settled when the order is created. The customer app never mentions price or a discount.
 - Danish is the default language; English is an optional toggle.
 - One link can be shared: the boss fills in machine details, the driver completes the checklist.
 - Photos are required (no skip button). One photo per slot; a retake replaces it.

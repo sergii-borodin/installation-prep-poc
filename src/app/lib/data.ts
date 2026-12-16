@@ -291,10 +291,6 @@ export function weekParts(value: string): { week: number; year: string } | null 
 export const nextStepIds = ["kit", "briefing", "date"] as const;
 export type NextStepId = (typeof nextStepIds)[number];
 
-/** Sales has not decided the offer. Do not add an amount here. */
-export const INCENTIVE_TEXT =
-  "Complete this before your installation and get a discount on it.";
-
 /**
  * Paste a form URL or a mailto: link to show a feedback button on the
  * last screen. Leave it empty to hide that button.

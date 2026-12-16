@@ -54,7 +54,6 @@ export function MachineStep({
       <p className="kicker">{copy.greeting}</p>
       <h2 aria-live="polite">{copy.headline}</h2>
       <p className="lede">{audience === "dealer" ? copy.introDealer : copy.introCustomer}</p>
-      <p className="pill">{copy.incentive}</p>
 
       <article className="card stack">
         <div>
@@ -419,7 +418,6 @@ export function DoneScreen() {
         </div>
         <h2 aria-live="polite">{copy.thanks}</h2>
       </div>
-      <p className="pill">{copy.incentiveDone}</p>
       <article className="card">
         <h3>{copy.whatNext}</h3>
         <ol className="next-steps">

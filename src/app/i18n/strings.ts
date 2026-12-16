@@ -2,7 +2,6 @@
 // Danish to be checked by a Danish colleague.
 
 import {
-  INCENTIVE_TEXT,
   type ChecklistId,
   type MachineLocation,
   type MissingKey,
@@ -51,7 +50,6 @@ const en = {
     "A few answers and photos help the technician bring the right parts, so your machine is back at work sooner.",
   introDealer:
     "A few answers and photos help the technician bring the right parts, so your workshop is free sooner.",
-  incentive: INCENTIVE_TEXT,
   machineTitle: "Your machine",
   machineLede: "Check what we already know and fill in the rest.",
   tagKnown: "Please check",
@@ -154,7 +152,6 @@ const en = {
 
   // After sending
   thanks: "Thanks, that's everything we need.",
-  incentiveDone: "You've completed everything for the discount",
   whatNext: "What happens next",
   nextSteps: {
     kit: "We prepare the kit for your machine",
@@ -232,7 +229,6 @@ const da: typeof en = {
     "Et par svar og billeder hjælper teknikeren med at tage de rigtige dele med, så maskinen hurtigere kommer i arbejde igen.",
   introDealer:
     "Et par svar og billeder hjælper teknikeren med at tage de rigtige dele med, så værkstedet hurtigere bliver frit.",
-  incentive: "Udfyld det her inden monteringen, så får I rabat på den.",
   machineTitle: "Jeres maskine",
   machineLede: "Tjek det, vi allerede ved, og udfyld resten.",
   tagKnown: "Tjek venligst",
@@ -331,7 +327,6 @@ const da: typeof en = {
   notAnswered: "Ikke udfyldt",
 
   thanks: "Tak, det var det, vi skulle bruge.",
-  incentiveDone: "I har udfyldt det hele til rabatten.",
   whatNext: "Det næste, der sker",
   nextSteps: {
     kit: "Vi gør sættet klar til jeres maskine",

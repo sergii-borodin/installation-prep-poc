@@ -386,18 +386,6 @@ textarea::placeholder {
   opacity: 1;
 }
 
-.pill {
-  align-self: flex-start;
-  max-width: 100%;
-  margin: 0;
-  padding: 8px 12px;
-  border-radius: var(--radius);
-  background: rgba(254, 197, 43, 0.16);
-  color: var(--attention);
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
 .text-button {
   align-self: flex-start;
   min-height: 48px;
