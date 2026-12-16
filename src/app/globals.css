@@ -1408,6 +1408,33 @@ textarea::placeholder {
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
+/* Order list: the whole row opens the order. The order number's link is
+   stretched over the row, so it stays one real link (keyboard, middle-click). */
+.portal-orders tbody tr {
+  position: relative;
+  transition: background-color 0.12s ease;
+}
+
+.portal-orders tbody tr:hover,
+.portal-orders tbody tr:focus-within {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.portal-row-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.portal-row-link:focus-visible {
+  outline: none;
+}
+
+.portal-orders tbody tr:has(.portal-row-link:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
 .portal-table input[type="checkbox"] {
   width: 20px;
   height: 20px;

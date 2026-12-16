@@ -31,7 +31,7 @@ async function OrderTable() {
   }
 
   return (
-    <table className="portal-table">
+    <table className="portal-table portal-orders">
       <thead>
         <tr>
           <th>Order</th>
@@ -50,7 +50,8 @@ async function OrderTable() {
           return (
             <tr key={order.number} className={needsReview ? "needs-review" : undefined}>
               <td>
-                <Link href={`/portal/orders/${order.number}`} className="portal-strong">
+                {/* The link covers the whole row (see .portal-orders in globals.css). */}
+                <Link href={`/portal/orders/${order.number}`} className="portal-strong portal-row-link">
                   {order.number}
                 </Link>
               </td>
