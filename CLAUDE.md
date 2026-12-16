@@ -35,7 +35,7 @@ Quotes are out of scope: the prototype starts at the order. In the real process 
 
 ## Data model
 
-Customer → SalesOrder → Link → Submission → Photo → Measurement. Customer and order fields follow Business Central API v2 (`customer`, `salesOrder`); the order `number` is the reference shown to the customer. Link, Submission, Photo and Measurement are new. Measurement belongs to the left-side photo and is written only by staff.
+Customer → SalesOrder → Link → Submission → Photo → Measurement. Customer and order fields follow Business Central API v2 (`customer`, `salesOrder`); the order `number` is the reference staff use; the customer app shows the customer's company name instead. Link, Submission, Photo and Measurement are new. Measurement belongs to the left-side photo and is written only by staff.
 
 The order holds two kinds of machine fields, all structured (no free-text machine description):
 - **Order decisions**, required when the order is created: system type, screen, antenna position, tiltrotator, swing boom. See "Order decisions".

@@ -1712,8 +1712,12 @@ textarea::placeholder {
 }
 
 .mark-inner span {
-  font-size: clamp(18px, 6vw, 40px);
+  padding: 0 8%;
+  font-size: clamp(14px, 4vw, 28px);
   font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .mark-caption {
@@ -1771,7 +1775,7 @@ textarea::placeholder {
   }
 
   .mark-inner span {
-    font-size: 40px;
+    font-size: 28px;
   }
 
   .mark-check-line {

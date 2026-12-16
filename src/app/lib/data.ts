@@ -167,7 +167,8 @@ export function photosFor(plan: Plan, machine: { brand: string; model: string })
 // order decisions themselves.
 
 export type Plan = {
-  ref: string;
+  ref: string; // order number: used in photo paths, not shown to the customer
+  company: string; // the customer's own company name, shown in the header
   known: {
     brand: string | null;
     model: string | null;

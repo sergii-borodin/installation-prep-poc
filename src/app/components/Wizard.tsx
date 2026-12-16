@@ -259,7 +259,7 @@ export function Wizard({
           </div>
           <div className="header-meta">
             <p className="quote-ref">
-              {fill(copy.orderRef, { ref: plan.ref })}
+              {plan.company}
               {sent || saveState === "idle" ? null : (
                 <span
                   className={saveState === "failed" ? "save-status is-failed" : "save-status"}

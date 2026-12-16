@@ -7,9 +7,9 @@ import { db } from "@/lib/db";
 import { buildPlan } from "@/lib/plan";
 
 /**
- * On success the customer gets a Plan: the order number, the machine facts
- * sales knew and which questions and photos apply. Never prices, order
- * decisions, internal notes or customer data. `draft` is what someone with
+ * On success the customer gets a Plan: the order number, their own company
+ * name, the machine facts sales knew and which questions and photos apply.
+ * Never prices, order decisions, internal notes or other customer data. `draft` is what someone with
  * this link saved earlier, so the boss and the driver see the same answers.
  */
 export type LinkLookup =
@@ -42,6 +42,7 @@ export async function resolveLink(token: string): Promise<LinkLookup> {
       order: {
         select: {
           number: true,
+          customer: { select: { displayName: true } },
           tiltrotator: true,
           swingBoom: true,
           brand: true,

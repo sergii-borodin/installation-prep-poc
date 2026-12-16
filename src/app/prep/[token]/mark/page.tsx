@@ -59,10 +59,10 @@ async function Mark({
       <div className="mark-sheet">
         <div className="mark-square" aria-hidden="true">
           <div className="mark-inner">
-            <span>{link.plan.ref}</span>
+            <span>{link.plan.company}</span>
           </div>
         </div>
-        <p className="mark-caption">{fill(copy.mark.caption, { ref: link.plan.ref })}</p>
+        <p className="mark-caption">{fill(copy.mark.caption, { company: link.plan.company })}</p>
         <div className="mark-check">
           <span className="mark-check-line" />
           <p>{copy.mark.check}</p>

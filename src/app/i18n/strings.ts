@@ -14,7 +14,6 @@ const en = {
   greeting: "Thank you for choosing Unicontrol",
   loading: "Loading…",
   step: "Step {step} of {total}",
-  orderRef: "Order {ref}",
   langEn: "EN",
   langDa: "DA",
   language: "Language",
@@ -95,7 +94,7 @@ const en = {
       "Take the left-side photo from straight to the side, about 10 m away.",
     ],
     check: "This line should be exactly 10 cm on paper. If it is not, print again at 100%.",
-    caption: "Unicontrol measuring mark · order {ref}",
+    caption: "Unicontrol measuring mark · {company}",
   },
   photosText: {
     "rotation-sensor": {
@@ -209,7 +208,6 @@ const da: typeof en = {
   greeting: "Tak fordi I valgte Unicontrol",
   loading: "Indlæser…",
   step: "Trin {step} af {total}",
-  orderRef: "Ordre {ref}",
   langEn: "EN",
   langDa: "DA",
   language: "Sprog",
@@ -288,7 +286,7 @@ const da: typeof en = {
       "Tag billedet af venstre side lige fra siden, cirka 10 m væk.",
     ],
     check: "Stregen her skal være præcis 10 cm på papiret. Hvis ikke, så print igen i 100 %.",
-    caption: "Unicontrol opmålingsmærke · ordre {ref}",
+    caption: "Unicontrol opmålingsmærke · {company}",
   },
   photosText: {
     "rotation-sensor": {

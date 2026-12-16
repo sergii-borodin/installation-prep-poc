@@ -7,6 +7,7 @@ import { photosForDecisions, type Plan } from "@/app/lib/data";
 
 export type OrderForPlan = {
   number: string;
+  customer: { displayName: string };
   // Order decisions: used here, never copied into the Plan.
   tiltrotator: boolean;
   swingBoom: boolean;
@@ -35,6 +36,7 @@ export function weekOptions(now: Date): string[] {
 export function buildPlan(order: OrderForPlan, now: Date): Plan {
   return {
     ref: order.number,
+    company: order.customer.displayName,
     known: {
       brand: order.brand,
       model: order.model,
