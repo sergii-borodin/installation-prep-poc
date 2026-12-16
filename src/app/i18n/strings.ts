@@ -82,6 +82,21 @@ const en = {
   tryAgain: "Try again",
   photoAlt: "Photo: {title}",
   becauseCatD6: "Added because the machine is a Cat D6",
+  markHint:
+    "Optional, for a better measurement: print the measuring mark and tape it flat on the side of the boom before you take this photo.",
+  markLink: "Print measuring mark",
+  mark: {
+    title: "Measuring mark",
+    print: "Print",
+    steps: [
+      "Print this page on A4 at 100% (actual size), not \"fit to page\".",
+      "Lower the bucket to the ground with the arm stretched forward.",
+      "Tape the mark flat on the left side of the boom, about halfway along, with one edge along the boom.",
+      "Take the left-side photo from straight to the side, about 10 m away.",
+    ],
+    check: "This line should be exactly 10 cm on paper. If it is not, print again at 100%.",
+    caption: "Unicontrol measuring mark · order {ref}",
+  },
   photosText: {
     "rotation-sensor": {
       title: "Tiltrotator rotation sensor",
@@ -89,7 +104,7 @@ const en = {
     },
     "side-left": {
       title: "Whole machine, left side",
-      tip: "Step back so the whole machine fits.",
+      tip: "Stand straight to the side, about 10 m away. Put the bucket on the ground with the arm stretched forward, so the whole machine and arm fit. We measure the boom and stick on this photo.",
     },
     "side-right": {
       title: "Whole machine, right side",
@@ -260,6 +275,21 @@ const da: typeof en = {
   statusTodo: "Mangler",
   photoAlt: "Billede: {title}",
   becauseCatD6: "Med, fordi maskinen er en Cat D6",
+  markHint:
+    "Valgfrit, for en bedre opmåling: print opmålingsmærket og tape det fladt på siden af bommen, før I tager billedet.",
+  markLink: "Print opmålingsmærke",
+  mark: {
+    title: "Opmålingsmærke",
+    print: "Print",
+    steps: [
+      "Print siden på A4 i 100 % (faktisk størrelse), ikke \"tilpas til side\".",
+      "Sænk skovlen til jorden med armen strakt frem.",
+      "Tape mærket fladt på venstre side af bommen, cirka midt på, med den ene kant langs bommen.",
+      "Tag billedet af venstre side lige fra siden, cirka 10 m væk.",
+    ],
+    check: "Stregen her skal være præcis 10 cm på papiret. Hvis ikke, så print igen i 100 %.",
+    caption: "Unicontrol opmålingsmærke · ordre {ref}",
+  },
   photosText: {
     "rotation-sensor": {
       title: "Rotationssensor på tiltrotatoren",
@@ -267,7 +297,7 @@ const da: typeof en = {
     },
     "side-left": {
       title: "Hele maskinen, venstre side",
-      tip: "Gå så langt tilbage, at hele maskinen er med.",
+      tip: "Stil jer lige ud for siden, cirka 10 m væk. Sæt skovlen på jorden med armen strakt frem, så hele maskinen og armen er med. Vi måler bom og stik på dette billede.",
     },
     "side-right": {
       title: "Hele maskinen, højre side",

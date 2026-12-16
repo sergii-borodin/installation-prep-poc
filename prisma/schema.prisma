@@ -146,6 +146,25 @@ model Photo {
   contentType  String
   size         Int
   createdAt    DateTime   @default(now())
+  measurement  Measurement?
 
   @@unique([submissionId, slot]) // one photo per slot; a retake replaces it
+}
+
+// Staff measure the boom and stick on the left-side photo in the portal.
+// The clicked points are kept, so anyone can open the measurement and check it.
+model Measurement {
+  id              String   @id @default(uuid())
+  photoId         String   @unique
+  photo           Photo    @relation(fields: [photoId], references: [id], onDelete: Cascade)
+  points          Json // clicked points in photo pixels; shape defined in src/lib/measure.ts
+  reference       String // "mark" (printed measuring mark) or "line" (two points, known length)
+  referenceMeters Float
+  boomMeters      Float
+  stickMeters     Float
+  // Real lengths, set in the database only for a test order: shows how far off the photo measurement is
+  realBoomMeters  Float?
+  realStickMeters Float?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }

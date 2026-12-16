@@ -46,7 +46,7 @@ export function getOrder(number: string) {
         orderBy: { createdAt: "desc" },
         include: {
           submission: {
-            include: { photos: { orderBy: { createdAt: "asc" } } },
+            include: { photos: { orderBy: { createdAt: "asc" }, include: { measurement: true } } },
           },
         },
       },
@@ -93,4 +93,11 @@ export function missingFacts(order: PortalOrder): FactField[] {
     const value = order[field];
     return value === null || value === "";
   });
+}
+
+/** The photo staff measure the boom and stick on. */
+export const MEASURE_SLOT = "side-left";
+
+export function measurePhoto(submission: PortalSubmission | null) {
+  return submission?.photos.find((photo) => photo.slot === MEASURE_SLOT) ?? null;
 }

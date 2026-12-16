@@ -5,7 +5,9 @@ import { PrismaClient } from "@/generated/prisma/client";
 // One client per server process. In development, Next.js reloads modules on
 // every change, so keep the client on globalThis instead of opening a new
 // connection pool each time.
-const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+const globalForPrisma = globalThis as unknown as {
+  prisma?: { $disconnect(): Promise<void> };
+};
 
 function createClient() {
   const connectionString =
@@ -16,7 +18,14 @@ function createClient() {
   return new PrismaClient({ adapter: new PrismaNeon({ connectionString }) });
 }
 
-export const db = globalForPrisma.prisma ?? createClient();
+// After `prisma generate` the dev server reloads the generated client, so a
+// client kept from before is an instance of the old class and would not know
+// new tables. Replace it instead of reusing it.
+const cached = globalForPrisma.prisma;
+if (cached && !(cached instanceof PrismaClient)) void cached.$disconnect();
+
+export const db =
+  cached instanceof PrismaClient ? cached : createClient();
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = db;

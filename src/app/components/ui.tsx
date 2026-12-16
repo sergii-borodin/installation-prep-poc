@@ -163,11 +163,14 @@ export function PhotosStep({
   shots,
   onTake,
   onRetry,
+  markHref,
 }: {
   photos: PhotoRequest[];
   shots: Record<string, Shot>;
   onTake: (id: string, file: File) => void;
   onRetry: (id: string) => void;
+  /** The printable measuring mark, offered with the left-side photo. */
+  markHref: string;
 }) {
   const { copy } = useI18n();
   const [openId, setOpenId] = useState<string | null>(null);
@@ -194,6 +197,14 @@ export function PhotosStep({
                   <Status state={shot?.state ?? "todo"} />
                 </div>
                 <p className="tip">{text.tip}</p>
+                {photo.id === "side-left" ? (
+                  <p className="tip mark-hint">
+                    {copy.markHint}{" "}
+                    <a href={markHref} target="_blank" rel="noreferrer">
+                      {copy.markLink}
+                    </a>
+                  </p>
+                ) : null}
                 {url ? <img className="thumb" src={url} alt={fill(copy.photoAlt, { title: text.title })} /> : null}
                 <div className="actions">
                   {shot?.state === "failed" ? (

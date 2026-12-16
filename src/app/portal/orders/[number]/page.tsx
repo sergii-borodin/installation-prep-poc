@@ -7,10 +7,12 @@ import { Loader } from "@/app/components/Loader";
 import { copyFor } from "@/app/i18n/strings";
 import { checklistIds } from "@/app/lib/data";
 import type { SubmittedAnswers } from "@/lib/answers";
+import { kitFor } from "@/lib/cables";
 import {
   answerValue,
   factFields,
   getOrder,
+  measurePhoto,
   missingFacts,
   orderValue,
   sentSubmission,
@@ -130,6 +132,8 @@ async function OrderDetail({ params }: { params: PageProps<"/portal/orders/[numb
         </section>
       </div>
 
+      <Cables order={order} submission={submission} />
+
       <Links order={order} />
 
       {submission ? (
@@ -195,7 +199,11 @@ async function Links({ order }: { order: PortalOrder }) {
         <div>
           <h2>Customer link</h2>
           <p className="portal-muted">
-            Send it yourself, for example by text message. No login; anyone with the link can answer. Valid 30 days.
+            Send it yourself, for example by email. No login; anyone with the link can answer. Valid 30 days.
+          </p>
+          <p className="portal-muted">
+            Send the measuring mark with it: the customer prints it and tapes it on the boom before the left-side
+            photo, so the boom and stick can be measured. Paste its link, or open it and save it as a PDF to attach.
           </p>
         </div>
         <form action={createLink.bind(null, order.number)}>
@@ -222,6 +230,7 @@ async function Links({ order }: { order: PortalOrder }) {
             {order.links.map((link) => {
               const active = link.status === "SENT" || link.status === "OPENED";
               const url = `${origin}/prep/${link.token}`;
+              const markUrl = `${url}/mark`;
               return (
                 <tr key={link.id}>
                   <td>{linkStatus[link.status]}</td>
@@ -239,6 +248,13 @@ async function Links({ order }: { order: PortalOrder }) {
                         <form action={revokeLink.bind(null, order.number, link.id)}>
                           <button className="btn btn-secondary btn-small">Revoke</button>
                         </form>
+                        <span className="portal-mark">
+                          Measuring mark:{" "}
+                          <a href={markUrl} target="_blank" rel="noreferrer">
+                            Open
+                          </a>
+                        </span>
+                        <CopyButton text={markUrl} label="Copy mark link" />
                       </div>
                     ) : (
                       <span className="portal-muted">Closed</span>
@@ -250,6 +266,75 @@ async function Links({ order }: { order: PortalOrder }) {
           </tbody>
         </table>
       )}
+    </section>
+  );
+}
+
+/** The cable kit for the machine's weight, and the boom and stick measured on the photo. */
+function Cables({ order, submission }: { order: PortalOrder; submission: PortalSubmission | null }) {
+  const kit = kitFor(order.operatingWeight);
+  const photo = measurePhoto(submission);
+  const measurement = photo?.measurement ?? null;
+  const measureHref = `/portal/orders/${order.number}/measure`;
+
+  return (
+    <section id="cables" className="portal-card">
+      <h2>Cables</h2>
+      <div className="portal-columns">
+        <div>
+          <h3>Kit by operating weight</h3>
+          {kit ? (
+            <dl className="portal-facts">
+              <dt>Kit</dt>
+              <dd>
+                {kit.number} ({kit.fromTonnes}–{kit.toTonnes} t)
+              </dd>
+              <dt>M12 sensor cables</dt>
+              <dd>{kit.sensorCables.map((meters) => `${meters} m`).join(", ")}</dd>
+              <dt>GNSS antenna cable</dt>
+              <dd>{kit.antennaCable}</dd>
+            </dl>
+          ) : order.operatingWeight === null ? (
+            <p className="portal-missing">Operating weight not known yet, so no kit can be chosen.</p>
+          ) : (
+            <p className="portal-missing">
+              No standard kit for {order.operatingWeight} t (kits cover 0–35 t). Plan the cables by hand.
+            </p>
+          )}
+        </div>
+        <div>
+          <h3>Boom and stick, measured on the left-side photo</h3>
+          {!photo ? (
+            <p className="portal-muted">Measured on the customer&apos;s left-side photo once they send it.</p>
+          ) : measurement ? (
+            <>
+              <dl className="portal-facts">
+                <dt>Boom (pin to pin)</dt>
+                <dd>{measurement.boomMeters.toFixed(2)} m</dd>
+                <dt>Stick (pin to pin)</dt>
+                <dd>{measurement.stickMeters.toFixed(2)} m</dd>
+                <dt>Scale from</dt>
+                <dd>
+                  {measurement.reference === "mark"
+                    ? "Printed mark on the boom"
+                    : `Two points, ${measurement.referenceMeters} m (can be ~10% short)`}
+                </dd>
+              </dl>
+              <p>
+                <Link href={measureHref} className="btn btn-secondary btn-small">
+                  Open measurement
+                </Link>
+              </p>
+            </>
+          ) : (
+            <p>
+              <Link href={measureHref} className="btn btn-primary btn-small">
+                Measure boom and stick
+              </Link>
+            </p>
+          )}
+        </div>
+      </div>
     </section>
   );
 }

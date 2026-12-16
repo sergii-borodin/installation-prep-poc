@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
 
-/** Copies the customer link, so staff can paste it into a text or email. */
-export function CopyButton({ text }: { text: string }) {
+/** Copies a customer link, so staff can paste it into a text or email. */
+export function CopyButton({ text, label = "Copy link" }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -14,7 +14,7 @@ export function CopyButton({ text }: { text: string }) {
           setTimeout(() => setCopied(false), 2000);
         });
       }}>
-      {copied ? "Copied" : "Copy link"}
+      {copied ? "Copied" : label}
     </button>
   );
 }

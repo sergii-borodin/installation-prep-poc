@@ -9,7 +9,16 @@ import { redirect } from "next/navigation";
 import type { SubmittedAnswers } from "@/lib/answers";
 import { TRANSACTION_OPTIONS, db } from "@/lib/db";
 import { nextNumber } from "@/lib/numbers";
-import { FACT_FIELDS, answerValue, getOrder, missingFacts, sentSubmission, type FactField } from "@/lib/portal";
+import { lengths, readMeasurePoints, referenceMeters } from "@/lib/measure";
+import {
+  FACT_FIELDS,
+  answerValue,
+  getOrder,
+  measurePhoto,
+  missingFacts,
+  sentSubmission,
+  type FactField,
+} from "@/lib/portal";
 import { checkStaff } from "@/lib/staff-auth";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -181,4 +190,32 @@ export async function markInstalled(number: string) {
   if (order.status !== "READY") throw new Error("Only a ready order can be marked installed");
   await db.salesOrder.update({ where: { id: order.id }, data: { status: "INSTALLED" } });
   refresh();
+}
+
+// ---------------------------------------------------------------------------
+// Measuring
+
+/** Saves the boom and stick measured on the customer's left-side photo. */
+export async function saveMeasurement(number: string, input: unknown) {
+  await requireStaff();
+  const order = await orderOrFail(number);
+  const photo = measurePhoto(sentSubmission(order));
+  if (!photo) throw new Error("No left-side photo to measure");
+  const points = readMeasurePoints(input);
+  if (!points) throw new Error("Measurement points look wrong");
+
+  const { boom, stick } = lengths(points);
+  const data = {
+    points,
+    reference: points.reference.kind,
+    referenceMeters: referenceMeters(points.reference),
+    boomMeters: Math.round(boom * 100) / 100,
+    stickMeters: Math.round(stick * 100) / 100,
+  };
+  await db.measurement.upsert({
+    where: { photoId: photo.id },
+    create: { photoId: photo.id, ...data },
+    update: data,
+  });
+  redirect(`/portal/orders/${order.number}#cables`);
 }

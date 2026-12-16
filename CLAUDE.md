@@ -20,9 +20,10 @@ Quotes are out of scope: the prototype starts at the order. In the real process 
 ## Structure
 
 - `/` redirects to `/portal` (set in `next.config.ts`)
-- `src/app/portal/...` - staff portal (English only): order list, create order, order detail with links (create, copy, revoke) and the review (apply answers, mark reviewed, ready, installed). Server actions in `actions.ts`, staff text in `text.ts`, queries in `src/lib/portal.ts`; photos for staff come through `/portal/photos/[id]`
+- `src/app/portal/...` - staff portal (English only): order list, create order, order detail with links (create, copy, revoke) the review (apply answers, mark reviewed, ready, installed) and the cable section; `orders/[number]/measure` is the measuring tool (see "Cable lengths"). Server actions in `actions.ts`, staff text in `text.ts`, queries in `src/lib/portal.ts`; photos for staff come through `/portal/photos/[id]`
 - `src/proxy.ts` + `src/lib/staff-auth.ts` - lock `/portal` with one shared password (HTTP Basic). Every server action and the staff photo route check it again
-- `src/app/prep/[token]/page.tsx` - customer wizard (server page that reads the token, then client components, mobile first)
+- `src/app/prep/[token]/page.tsx` - customer wizard (server page that reads the token, then client components, mobile first); `prep/[token]/mark` is the printable measuring mark
+- `src/lib/cables.ts` (cable kits by weight), `src/lib/measure.ts` (measuring math and input check, shared by browser and server)
 - `src/app/components/` - `Wizard.tsx`, `ui.tsx`, `camera.tsx` (ported from the earlier Vite sketch)
 - `src/app/lib/` - `data.ts` (questions, option lists, photo rules), `capture.ts` (photo framing)
 - `src/app/i18n/` - `strings.ts` (all text, Danish and English), `i18n.tsx` (language context)
@@ -34,7 +35,7 @@ Quotes are out of scope: the prototype starts at the order. In the real process 
 
 ## Data model
 
-Customer → SalesOrder → Link → Submission → Photo. Customer and order fields follow Business Central API v2 (`customer`, `salesOrder`); the order `number` is the reference shown to the customer. Link, Submission and Photo are new.
+Customer → SalesOrder → Link → Submission → Photo → Measurement. Customer and order fields follow Business Central API v2 (`customer`, `salesOrder`); the order `number` is the reference shown to the customer. Link, Submission, Photo and Measurement are new. Measurement belongs to the left-side photo and is written only by staff.
 
 The order holds two kinds of machine fields, all structured (no free-text machine description):
 - **Order decisions**, required when the order is created: system type, screen, antenna position, tiltrotator, swing boom. See "Order decisions".
@@ -101,7 +102,7 @@ Chosen on the server from the order decisions, plus the customer's brand and mod
 | Photo | What to show | Why | Asked when |
 |---|---|---|---|
 | Rotation sensor (shown first) | Where the cable comes out of the tiltrotator | | Order: tiltrotator = Yes |
-| Whole machine, left side | The whole machine | | Always |
+| Whole machine, left side | The whole machine from straight to the side, about 10 m away, arm stretched forward, bucket on the ground | Staff measure boom and stick on it for cable lengths | Always |
 | Whole machine, right side | The whole machine | | Always |
 | Cab roof, from above | Roof and railing, with any AC unit, beacon or lights | Where the antennas go: roof, railing or mast | Always |
 | Boom foot and swing joint | Side view | Where the boom and swing sensors go | Order: swing boom = Yes |
@@ -110,6 +111,16 @@ Chosen on the server from the order decisions, plus the customer's brand and mod
 | Connector under the armrest | The connector under the armrest | Connection point on this machine | Customer picks brand CAT, model D6 (dozer) |
 
 For a Cat D6 the excavator photos (rotation sensor, boom foot, tiltrotator plate) are not asked. "D6" is in the CAT model list; a D6 typed as "Other" does not count.
+
+### Cable lengths
+
+The cable kit is chosen by the order's operating weight, rounded to whole tonnes (`cables.ts`): 9990164 (0–5 t), 9990163 (6–12 t), 9990162 (13–20 t), 9990161 (21–35 t). No weight: no kit yet; above 35 t: no standard kit.
+
+Staff measure the boom and stick pin to pin on the left-side photo, in the portal. The scale comes from either:
+- the printed measuring mark (a black square, 180 mm outer edge). Staff send it with the customer link (the portal shows its link next to each open customer link), and the customer app links to it under the left-side photo. The customer prints it and tapes it on the boom, one edge along the boom. Staff click its 4 corners in order around the square, from any corner. If its sides differ more than 15%, the page warns (photo at an angle, or corners clicked out of order).
+- two points with a known length, typed in metres (for example the track length). A track reference reads about 10% short, because the tracks are nearer the camera than the boom.
+
+The clicked points are saved with the results, so a measurement can be reopened and checked. For a demo, a test order can have real lengths set in the database (SO-1007: its photo is a drawing of known size); only then the page offers "Show real lengths" and shows how far off the photo measurement is. They are never entered in the app. Not built: a model table of spec lengths, automatic mark detection, and a check of each cable against the lengths (needs the cable-to-sensor mapping).
 
 ### Step 3: Installation and readiness
 
