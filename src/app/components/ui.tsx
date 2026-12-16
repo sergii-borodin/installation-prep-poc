@@ -158,19 +158,19 @@ export function MachineStep({
 // ---------------------------------------------------------------------------
 // Step 2: photos. All required, one per slot, a retake replaces it.
 
+/** The printable measuring mark, offered with the left-side photo (made by `npm run mark:pdf`). */
+const MARK_PDF = "/measuring-mark.pdf";
+
 export function PhotosStep({
   photos,
   shots,
   onTake,
   onRetry,
-  markHref,
 }: {
   photos: PhotoRequest[];
   shots: Record<string, Shot>;
   onTake: (id: string, file: File) => void;
   onRetry: (id: string) => void;
-  /** The printable measuring mark, offered with the left-side photo. */
-  markHref: string;
 }) {
   const { copy } = useI18n();
   const [openId, setOpenId] = useState<string | null>(null);
@@ -200,7 +200,7 @@ export function PhotosStep({
                 {photo.id === "side-left" ? (
                   <p className="tip mark-hint">
                     {copy.markHint}{" "}
-                    <a href={markHref} target="_blank" rel="noreferrer">
+                    <a href={MARK_PDF} target="_blank" rel="noreferrer">
                       {copy.markLink}
                     </a>
                   </p>

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { io } from "next/cache";
 import { Loader } from "@/app/components/Loader";
-import { copyFor } from "@/app/i18n/strings";
+import { copyFor, fill } from "@/app/i18n/strings";
 import { checklistIds } from "@/app/lib/data";
 import type { SubmittedAnswers } from "@/lib/answers";
 import { kitFor } from "@/lib/cables";
@@ -202,8 +202,12 @@ async function Links({ order }: { order: PortalOrder }) {
             Send it yourself, for example by email. No login; anyone with the link can answer. Valid 30 days.
           </p>
           <p className="portal-muted">
-            Send the measuring mark with it: the customer prints it and tapes it on the boom before the left-side
-            photo, so the boom and stick can be measured. Paste its link, or open it and save it as a PDF to attach.
+            &quot;Copy email&quot; copies a ready email with the link, in Danish or English. Attach the{" "}
+            <a href="/measuring-mark.pdf" download>
+              measuring mark (PDF)
+            </a>
+            : the customer prints it and tapes it on the boom before the left-side photo, so the boom and stick can be
+            measured.
           </p>
         </div>
         <form action={createLink.bind(null, order.number)}>
@@ -230,7 +234,6 @@ async function Links({ order }: { order: PortalOrder }) {
             {order.links.map((link) => {
               const active = link.status === "SENT" || link.status === "OPENED";
               const url = `${origin}/prep/${link.token}`;
-              const markUrl = `${url}/mark`;
               return (
                 <tr key={link.id}>
                   <td>{linkStatus[link.status]}</td>
@@ -248,13 +251,8 @@ async function Links({ order }: { order: PortalOrder }) {
                         <form action={revokeLink.bind(null, order.number, link.id)}>
                           <button className="btn btn-secondary btn-small">Revoke</button>
                         </form>
-                        <span className="portal-mark">
-                          Measuring mark:{" "}
-                          <a href={markUrl} target="_blank" rel="noreferrer">
-                            Open
-                          </a>
-                        </span>
-                        <CopyButton text={markUrl} label="Copy mark link" />
+                        <CopyButton text={fill(copyFor("da").email, { url })} label="Copy email (DA)" />
+                        <CopyButton text={fill(copyFor("en").email, { url })} label="Copy email (EN)" />
                       </div>
                     ) : (
                       <span className="portal-muted">Closed</span>

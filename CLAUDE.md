@@ -20,9 +20,9 @@ Quotes are out of scope: the prototype starts at the order. In the real process 
 ## Structure
 
 - `/` redirects to `/portal` (set in `next.config.ts`)
-- `src/app/portal/...` - staff portal (English only): order list, create order, order detail with links (create, copy, revoke) the review (apply answers, mark reviewed, ready, installed) and the cable section; `orders/[number]/measure` is the measuring tool (see "Cable lengths"). Server actions in `actions.ts`, staff text in `text.ts`, queries in `src/lib/portal.ts`; photos for staff come through `/portal/photos/[id]`
+- `src/app/portal/...` - staff portal (English only): order list, create order, order detail with links (create, copy, copy a ready email in Danish or English, revoke), the review (apply answers, mark reviewed, ready, installed) and the cable section; `orders/[number]/measure` is the measuring tool (see "Cable lengths"). Server actions in `actions.ts`, staff text in `text.ts`, queries in `src/lib/portal.ts`; photos for staff come through `/portal/photos/[id]`
 - `src/proxy.ts` + `src/lib/staff-auth.ts` - lock `/portal` with one shared password (HTTP Basic). Every server action and the staff photo route check it again
-- `src/app/prep/[token]/page.tsx` - customer wizard (server page that reads the token, then client components, mobile first); `prep/[token]/mark` is the printable measuring mark
+- `src/app/prep/[token]/page.tsx` - customer wizard (server page that reads the token, then client components, mobile first)
 - `src/lib/cables.ts` (cable kits by weight), `src/lib/measure.ts` (measuring math and input check, shared by browser and server)
 - `src/app/components/` - `Wizard.tsx`, `ui.tsx`, `camera.tsx` (ported from the earlier Vite sketch)
 - `src/app/lib/` - `data.ts` (questions, option lists, photo rules), `capture.ts` (photo framing)
@@ -32,6 +32,7 @@ Quotes are out of scope: the prototype starts at the order. In the real process 
 - `scripts/` - command-line shortcuts for testing (the portal does the same for staff):
   - `npm run order:create -- --system 3D --screen 10 --antenna roof --tiltrotator yes --swing-boom no [--brand CAT --model 320 ...] [--customer "Name"]` creates one order and prints its link (the seed would wipe everything)
   - `npm run order:reset -- SO-1001` puts an order back to "link sent, nothing answered" and deletes its photos
+  - `npm run mark:pdf` writes `public/measuring-mark.pdf` (the printable measuring mark, text from `strings.ts`); run it after changing the mark text
 
 ## Data model
 
@@ -117,7 +118,7 @@ For a Cat D6 the excavator photos (rotation sensor, boom foot, tiltrotator plate
 The cable kit is chosen by the order's operating weight, rounded to whole tonnes (`cables.ts`): 9990164 (0–5 t), 9990163 (6–12 t), 9990162 (13–20 t), 9990161 (21–35 t). No weight: no kit yet; above 35 t: no standard kit.
 
 Staff measure the boom and stick pin to pin on the left-side photo, in the portal. The scale comes from either:
-- the printed measuring mark (a black square, 180 mm outer edge). Staff send it with the customer link (the portal shows its link next to each open customer link), and the customer app links to it under the left-side photo. The customer prints it and tapes it on the boom, one edge along the boom. Staff click its 4 corners in order around the square, from any corner. If its sides differ more than 15%, the page warns (photo at an angle, or corners clicked out of order).
+- the printed measuring mark (a black square, 180 mm outer edge). It is one PDF for every customer (`public/measuring-mark.pdf`): staff attach it to the email with the customer link (the portal's "Copy email" text mentions it), and the customer app links to it under the left-side photo. The customer prints it and tapes it on the boom, one edge along the boom. Staff click its 4 corners in order around the square, from any corner. If its sides differ more than 15%, the page warns (photo at an angle, or corners clicked out of order).
 - two points with a known length, typed in metres (for example the track length). A track reference reads about 10% short, because the tracks are nearer the camera than the boom.
 
 The clicked points are saved with the results, so a measurement can be reopened and checked. For a demo, a test order can have real lengths set in the database (SO-1007: its photo is a drawing of known size); only then the page offers "Show real lengths" and shows how far off the photo measurement is. They are never entered in the app. Not built: a model table of spec lengths, automatic mark detection, and a check of each cable against the lengths (needs the cable-to-sensor mapping).

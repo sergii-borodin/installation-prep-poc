@@ -83,10 +83,25 @@ const en = {
   becauseCatD6: "Added because the machine is a Cat D6",
   markHint:
     "Optional, for a better measurement: print the measuring mark and tape it flat on the side of the boom before you take this photo.",
-  markLink: "Print measuring mark",
+  markLink: "Measuring mark (PDF)",
+  // The email staff send with the link (copied in the staff portal; we send no email ourselves).
+  email: [
+    "Hello,",
+    "",
+    "Thank you for choosing Unicontrol. Before we come to install, we would like to know a bit more about the machine, so the installation can be done in one day.",
+    "",
+    "Open the link on your phone and answer the questions. It takes about 10 minutes, and you take a few photos of the machine:",
+    "{url}",
+    "",
+    "If you can, print the attached measuring mark (A4, at 100%) and tape it on the side of the boom before you take the photo of the left side. Then we can measure the boom and stick and bring the right cables.",
+    "",
+    "The link works for 30 days. Feel free to share it with the machine's driver.",
+    "",
+    "Kind regards",
+  ].join("\n"),
+  // The printable measuring mark (public/measuring-mark.pdf, made by `npm run mark:pdf`).
   mark: {
     title: "Measuring mark",
-    print: "Print",
     steps: [
       "Print this page on A4 at 100% (actual size), not \"fit to page\".",
       "Lower the bucket to the ground with the arm stretched forward.",
@@ -94,7 +109,6 @@ const en = {
       "Take the left-side photo from straight to the side, about 10 m away.",
     ],
     check: "This line should be exactly 10 cm on paper. If it is not, print again at 100%.",
-    caption: "Unicontrol measuring mark · {company}",
   },
   photosText: {
     "rotation-sensor": {
@@ -275,10 +289,23 @@ const da: typeof en = {
   becauseCatD6: "Med, fordi maskinen er en Cat D6",
   markHint:
     "Valgfrit, for en bedre opmåling: print opmålingsmærket og tape det fladt på siden af bommen, før I tager billedet.",
-  markLink: "Print opmålingsmærke",
+  markLink: "Opmålingsmærke (PDF)",
+  email: [
+    "Hej,",
+    "",
+    "Tak fordi I valgte Unicontrol. Inden vi kommer ud og monterer, vil vi gerne vide lidt mere om maskinen, så monteringen kan klares på én dag.",
+    "",
+    "Åbn linket på telefonen og besvar spørgsmålene. Det tager cirka 10 minutter, og I skal tage et par billeder af maskinen:",
+    "{url}",
+    "",
+    "Print gerne det vedhæftede opmålingsmærke (A4, i 100 %) og tape det på siden af bommen, før I tager billedet af venstre side. Så kan vi måle bom og stik og have de rigtige kabler med.",
+    "",
+    "Linket virker i 30 dage. Del det gerne med føreren af maskinen.",
+    "",
+    "Venlig hilsen",
+  ].join("\n"),
   mark: {
     title: "Opmålingsmærke",
-    print: "Print",
     steps: [
       "Print siden på A4 i 100 % (faktisk størrelse), ikke \"tilpas til side\".",
       "Sænk skovlen til jorden med armen strakt frem.",
@@ -286,7 +313,6 @@ const da: typeof en = {
       "Tag billedet af venstre side lige fra siden, cirka 10 m væk.",
     ],
     check: "Stregen her skal være præcis 10 cm på papiret. Hvis ikke, så print igen i 100 %.",
-    caption: "Unicontrol opmålingsmærke · {company}",
   },
   photosText: {
     "rotation-sensor": {

@@ -310,7 +310,6 @@ export function Wizard({
                 shots={shots}
                 onTake={(id, file) => void takePhoto(id, file)}
                 onRetry={retryPhoto}
-                markHref={`/prep/${token}/mark?lang=${lang}`}
               /> : null}
             {step === 3 ? <InstallStep plan={plan} answers={answers} onChange={change} /> : null}
             {step === 4 && sending ? <Loader label={copy.sending} delayed /> : null}

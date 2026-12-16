@@ -12,7 +12,8 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "order:create": "tsx scripts/create-order.ts",
-    "order:reset": "tsx scripts/reset-order.ts"
+    "order:reset": "tsx scripts/reset-order.ts",
+    "mark:pdf": "tsx scripts/make-mark-pdf.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
