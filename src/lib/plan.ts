@@ -25,6 +25,13 @@ export type OrderForPlan = {
 const FIRST_WEEK_AHEAD = 2;
 const WEEKS_OFFERED = 16;
 
+/** The installation weeks that can be picked: 16 weeks, starting two weeks ahead. */
+export function weekOptions(now: Date): string[] {
+  return Array.from({ length: WEEKS_OFFERED }, (_, i) =>
+    isoWeek(new Date(now.getTime() + (FIRST_WEEK_AHEAD + i) * 7 * DAY)),
+  );
+}
+
 export function buildPlan(order: OrderForPlan, now: Date): Plan {
   return {
     ref: order.number,
@@ -39,9 +46,7 @@ export function buildPlan(order: OrderForPlan, now: Date): Plan {
     askTiltrotatorBrand: order.tiltrotator,
     askMachineLocation: order.machineLocation === null,
     askInstallationWeek: order.installationWeek === null,
-    weekOptions: Array.from({ length: WEEKS_OFFERED }, (_, i) =>
-      isoWeek(new Date(now.getTime() + (FIRST_WEEK_AHEAD + i) * 7 * DAY)),
-    ),
+    weekOptions: weekOptions(now),
     photos: photosForDecisions({
       tiltrotator: order.tiltrotator,
       swingBoom: order.swingBoom,

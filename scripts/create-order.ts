@@ -11,6 +11,7 @@
 // No real phone numbers or prices here (CLAUDE.md).
 import { randomBytes } from "node:crypto";
 import { parseArgs } from "node:util";
+import { nextNumber as nextFreeNumber } from "../src/lib/numbers";
 import { APP_URL, db } from "./db";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -117,7 +118,6 @@ async function main() {
   console.log(`  Local: http://localhost:3000/prep/${link.token}`);
 }
 
-/** The next free number like SO-1005, after the highest one in use. */
 async function nextNumber(
   tx: Parameters<Parameters<typeof db.$transaction>[0]>[0],
   table: "customer" | "salesOrder",
@@ -126,10 +126,9 @@ async function nextNumber(
 ): Promise<string> {
   const rows =
     table === "customer"
-      ? await tx.customer.findMany({ where: { number: { startsWith: prefix } }, select: { number: true } })
-      : await tx.salesOrder.findMany({ where: { number: { startsWith: prefix } }, select: { number: true } });
-  const used = rows.map((row) => Number(row.number.slice(prefix.length))).filter(Number.isFinite);
-  return `${prefix}${Math.max(first - 1, ...used) + 1}`;
+      ? await tx.customer.findMany({ select: { number: true } })
+      : await tx.salesOrder.findMany({ select: { number: true } });
+  return nextFreeNumber(rows.map((row) => row.number), prefix, first);
 }
 
 main()

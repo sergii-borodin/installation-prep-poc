@@ -20,14 +20,15 @@ Quotes are out of scope: the prototype starts at the order. In the real process 
 ## Structure
 
 - `/` redirects to `/portal` (set in `next.config.ts`)
-- `src/app/portal/...` - staff portal: order list, create order, order detail, create link, review submission
+- `src/app/portal/...` - staff portal (English only): order list, create order, order detail with links (create, copy, revoke) and the review (apply answers, mark reviewed, ready, installed). Server actions in `actions.ts`, staff text in `text.ts`, queries in `src/lib/portal.ts`; photos for staff come through `/portal/photos/[id]`
+- `src/proxy.ts` + `src/lib/staff-auth.ts` - lock `/portal` with one shared password (HTTP Basic). Every server action and the staff photo route check it again
 - `src/app/prep/[token]/page.tsx` - customer wizard (server page that reads the token, then client components, mobile first)
 - `src/app/components/` - `Wizard.tsx`, `ui.tsx`, `camera.tsx` (ported from the earlier Vite sketch)
 - `src/app/lib/` - `data.ts` (questions, option lists, photo rules), `capture.ts` (photo framing)
 - `src/app/i18n/` - `strings.ts` (all text, Danish and English), `i18n.tsx` (language context)
 - `src/app/api/...` - route handlers; the customer side talks to data only through these
 - `prisma/schema.prisma` - data model; `prisma.config.ts` - CLI connection; `src/lib/db.ts` - Prisma client
-- `scripts/` - command-line tools for staff until the portal can do it:
+- `scripts/` - command-line shortcuts for testing (the portal does the same for staff):
   - `npm run order:create -- --system 3D --screen 10 --antenna roof --tiltrotator yes --swing-boom no [--brand CAT --model 320 ...] [--customer "Name"]` creates one order and prints its link (the seed would wipe everything)
   - `npm run order:reset -- SO-1001` puts an order back to "link sent, nothing answered" and deletes its photos
 
@@ -162,7 +163,7 @@ The seed orders vary the order decisions too (with and without tiltrotator and s
 ## Conventions
 
 - Small, working steps. Run `npm run lint` and `npx tsc --noEmit` before committing.
-- Keep all user-facing text in `strings.ts`, in Danish and English.
-- Secrets only in environment variables (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `BLOB_READ_WRITE_TOKEN`), never in code. On Vercel the database variables carry the `INSTALLATION_PREP_DB_` prefix; the code accepts both names.
+- Keep all customer-facing text in `strings.ts`, in Danish and English. The staff portal is English only; its text is in `src/app/portal/text.ts`.
+- Secrets only in environment variables (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `BLOB_READ_WRITE_TOKEN`, `PORTAL_PASSWORD`, optional `PORTAL_USER`, default "staff"), never in code. Without `PORTAL_PASSWORD` the portal is open on localhost and closed (503) everywhere else. On Vercel the database variables carry the `INSTALLATION_PREP_DB_` prefix; the code accepts both names.
 - No real customer data, names or prices in seed data or commits.
 - Test the camera and upload flow on a real phone (iPhone HEIC and Android).

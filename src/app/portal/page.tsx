@@ -1,5 +1,77 @@
-const Portal = () => {
-  return <div>Portal</div>;
-};
+import { Suspense } from "react";
+import Link from "next/link";
+import { io } from "next/cache";
+import { listOrders } from "@/lib/portal";
+import { linkStatus, orderStatus, showDate, submissionStatus } from "./text";
 
-export default Portal;
+export default function OrdersPage() {
+  return (
+    <>
+      <h1 className="portal-title">Orders</h1>
+      <p className="portal-muted">
+        In the real process orders come from accepted quotes in Business Central. Here they are fake.
+      </p>
+      <Suspense fallback={<p className="portal-muted">Loading orders…</p>}>
+        <OrderTable />
+      </Suspense>
+    </>
+  );
+}
+
+async function OrderTable() {
+  await io(); // always fresh: never prerender or cache order data
+  const orders = await listOrders();
+  if (orders.length === 0) {
+    return (
+      <p className="portal-muted">
+        No orders yet. <Link href="/portal/orders/new">Create one</Link>.
+      </p>
+    );
+  }
+
+  return (
+    <table className="portal-table">
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Customer</th>
+          <th>Machine</th>
+          <th>Status</th>
+          <th>Customer link</th>
+          <th>Updated</th>
+        </tr>
+      </thead>
+      <tbody>
+        {orders.map((order) => {
+          const link = order.links[0];
+          const submission = link?.submission;
+          const needsReview = submission?.status === "SUBMITTED";
+          return (
+            <tr key={order.number} className={needsReview ? "needs-review" : undefined}>
+              <td>
+                <Link href={`/portal/orders/${order.number}`} className="portal-strong">
+                  {order.number}
+                </Link>
+              </td>
+              <td>{order.customer.displayName}</td>
+              <td>{[order.brand, order.model].filter(Boolean).join(" ") || <span className="portal-muted">Not known</span>}</td>
+              <td>
+                <span className={`badge badge-${order.status.toLowerCase()}`}>{orderStatus[order.status]}</span>
+              </td>
+              <td>
+                {!link ? (
+                  <span className="portal-muted">No link</span>
+                ) : submission && submission.status !== "DRAFT" ? (
+                  submissionStatus[submission.status]
+                ) : (
+                  linkStatus[link.status]
+                )}
+              </td>
+              <td className="portal-muted">{showDate(order.updatedAt)}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
