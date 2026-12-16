@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { io } from "next/cache";
+import { Loader } from "@/app/components/Loader";
 import { listOrders } from "@/lib/portal";
 import { linkStatus, orderStatus, showDate, submissionStatus } from "./text";
 
@@ -11,7 +12,7 @@ export default function OrdersPage() {
       <p className="portal-muted">
         In the real process orders come from accepted quotes in Business Central. Here they are fake.
       </p>
-      <Suspense fallback={<p className="portal-muted">Loading orders…</p>}>
+      <Suspense fallback={<Loader label="Loading orders…" delayed />}>
         <OrderTable />
       </Suspense>
     </>

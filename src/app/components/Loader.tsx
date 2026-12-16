@@ -3,10 +3,11 @@
  * ground with its bucket. Heaps ahead of the bucket disappear and a
  * straight line is left behind. Pure SVG and CSS (see .loader in
  * globals.css), so it works in server components and Suspense fallbacks.
+ * `delayed` fades it in after a moment, so a quick wait shows no flash.
  */
-export function Loader({ label }: { label: string }) {
+export function Loader({ label, delayed = false }: { label: string; delayed?: boolean }) {
   return (
-    <div className="loader" role="status" aria-label={label}>
+    <div className={delayed ? "loader loader-delayed" : "loader"} role="status" aria-label={label}>
       <svg viewBox="0 0 240 64" aria-hidden="true">
         <defs>
           {/* Both clips move with the excavator: one shows ground ahead

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { io } from "next/cache";
+import { Loader } from "@/app/components/Loader";
 import { copyFor } from "@/app/i18n/strings";
 import { checklistIds } from "@/app/lib/data";
 import type { SubmittedAnswers } from "@/lib/answers";
@@ -43,7 +44,7 @@ import {
 
 export default function OrderPage({ params }: PageProps<"/portal/orders/[number]">) {
   return (
-    <Suspense fallback={<p className="portal-muted">Loading order…</p>}>
+    <Suspense fallback={<Loader label="Loading order…" delayed />}>
       <OrderDetail params={params} />
     </Suspense>
   );

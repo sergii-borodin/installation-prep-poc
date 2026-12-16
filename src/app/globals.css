@@ -1163,6 +1163,15 @@ textarea::placeholder {
     transform: translateY(-0.6px);
   }
 }
+/* While sending: appear only if the wait is longer than a moment. */
+.loader-delayed {
+  animation: loader-appear 0.2s ease-out 0.3s both;
+}
+@keyframes loader-appear {
+  from {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .loader-move,
   .loader-bob {

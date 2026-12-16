@@ -12,6 +12,7 @@ import {
 import { useI18n } from "../i18n/i18n";
 import { fill } from "../i18n/strings";
 import { compressPhoto, uploadPhoto } from "../lib/photo-upload";
+import { Loader } from "./Loader";
 import {
   DoneScreen,
   InstallStep,
@@ -79,7 +80,7 @@ export function Wizard({
 
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0, left: 0 });
-  }, [step, sent]);
+  }, [step, sent, sending]);
 
   const photos = photosFor(plan, answers);
   const savedSlots = new Set(Object.keys(shots).filter((id) => shots[id]?.state === "saved"));
@@ -311,7 +312,8 @@ export function Wizard({
                 onRetry={retryPhoto}
               /> : null}
             {step === 3 ? <InstallStep plan={plan} answers={answers} onChange={change} /> : null}
-            {step === 4 ? <SummaryStep plan={plan} answers={answers} photos={photos} shots={shots} /> : null}
+            {step === 4 && sending ? <Loader label={copy.sending} delayed /> : null}
+            {step === 4 && !sending ? <SummaryStep plan={plan} answers={answers} photos={photos} shots={shots} /> : null}
           </>
         )}
       </main>
