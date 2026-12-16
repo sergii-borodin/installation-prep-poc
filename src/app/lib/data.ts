@@ -205,6 +205,7 @@ export type Answers = {
   contactName: string;
   contactPhone: string;
   checklist: Record<ChecklistId, boolean>;
+  filledBy: string; // first name of whoever sends the form; may differ from the contact
 };
 
 export function initialAnswers(plan: Plan): Answers {
@@ -222,6 +223,7 @@ export function initialAnswers(plan: Plan): Answers {
     contactName: "",
     contactPhone: "",
     checklist: { battery: false, fuel: false, cab: false, parked: false },
+    filledBy: "",
   };
 }
 
@@ -251,7 +253,8 @@ export type MissingKey =
   | "machineLocation"
   | "installationWeek"
   | "contactName"
-  | "contactPhone";
+  | "contactPhone"
+  | "filledBy";
 
 /** What still blocks a step. Empty means the customer may go on. */
 export function missingFor(
@@ -279,6 +282,9 @@ export function missingFor(
     if (plan.askInstallationWeek && !plan.weekOptions.includes(answers.installationWeek)) missing.push("installationWeek");
     if (!answers.contactName.trim()) missing.push("contactName");
     if (!isPhone(answers.contactPhone)) missing.push("contactPhone");
+  }
+  if (step === 4) {
+    if (!answers.filledBy.trim()) missing.push("filledBy");
   }
   return missing;
 }

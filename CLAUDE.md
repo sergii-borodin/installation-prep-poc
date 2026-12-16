@@ -136,7 +136,7 @@ The phone number is personal data: it is saved only on the submission, shown onl
 
 ### Step 4: Summary and what happens next
 
-No questions. Shows the summary of answers and photos, then "Send".
+Shows the summary of answers and photos; the person who meets the technician has its own block, so it is not read as the person filling in. One question: "Who filled in the form?" (first name, required), because a shared link can be filled in by someone other than the contact. Then "Send".
 
 ### Seed orders (fictional)
 

@@ -352,11 +352,13 @@ export function SummaryStep({
   answers,
   photos,
   shots,
+  onChange,
 }: {
   plan: Plan;
   answers: Answers;
   photos: PhotoRequest[];
   shots: Record<string, Shot>;
+  onChange: (patch: Partial<Answers>) => void;
 }) {
   const { copy } = useI18n();
   const weight = parseWeight(answers.operatingWeight);
@@ -383,6 +385,9 @@ export function SummaryStep({
     ...(plan.askInstallationWeek
       ? [[copy.installationWeek, week ? fill(copy.weekValue, week) : ""] as [string, string]]
       : []),
+  ];
+  // Its own block, so the name is not read as the person who filled in the form.
+  const contactRows: [string, string][] = [
     [copy.contactName, answers.contactName],
     [copy.contactPhone, answers.contactPhone],
   ];
@@ -406,11 +411,27 @@ export function SummaryStep({
             </ul>
           ) : null}
         </div>
-        <SummaryBlock title={copy.installation} rows={installRows} empty={copy.notAnswered} />
+        {installRows.length > 0 ? (
+          <SummaryBlock title={copy.installation} rows={installRows} empty={copy.notAnswered} />
+        ) : null}
+        <SummaryBlock title={copy.contactTitle} rows={contactRows} empty={copy.notAnswered} />
         <div className="summary-block">
           <h3>{copy.checklist}</h3>
           <p className="summary-value">{fill(copy.checkedCount, { checked, total: checklistIds.length })}</p>
         </div>
+      </article>
+      <article className="card stack">
+        <h3>{copy.filledByTitle}</h3>
+        <p className="lede">{copy.filledByHint}</p>
+        <Field id="filledBy" label={copy.filledByName} known={false} value={answers.filledBy}>
+          <input
+            id="filledBy"
+            type="text"
+            autoComplete="given-name"
+            value={answers.filledBy}
+            onChange={(event) => onChange({ filledBy: event.target.value })}
+          />
+        </Field>
       </article>
     </section>
   );

@@ -46,6 +46,7 @@ export function readDraft(body: unknown): Answers | null {
     checklist: Object.fromEntries(
       checklistIds.map((id) => [id, checklist[id] === true]),
     ) as Answers["checklist"],
+    filledBy: text(input.filledBy),
   };
 }
 
@@ -65,8 +66,9 @@ export type SubmittedAnswers = {
   oldSystem: TriState;
   machineLocation: MachineLocation | null; // null when the order already had it
   installationWeek: string | null; // null when the order already had it
-  contact: { firstName: string; phone: string };
+  contact: { firstName: string; phone: string }; // who meets the technician
   checklist: Answers["checklist"];
+  filledBy?: string; // first name of who sent the form; missing in answers sent before it was asked
 };
 
 /** Validates the whole form for sending. Photos are checked in the submit route. */
@@ -78,6 +80,7 @@ export function readSubmission(
   const missing = [
     ...missingFor(1, plan, answers, noPhotos),
     ...missingFor(3, plan, answers, noPhotos),
+    ...missingFor(4, plan, answers, noPhotos),
   ];
   const weight = parseWeight(answers.operatingWeight);
   if (missing.length > 0 || weight === null || !isYear(answers.year) || !isPhone(answers.contactPhone)) {
@@ -100,6 +103,7 @@ export function readSubmission(
       installationWeek: plan.askInstallationWeek ? answers.installationWeek : null,
       contact: { firstName: answers.contactName.trim(), phone: answers.contactPhone.trim() },
       checklist: answers.checklist,
+      filledBy: answers.filledBy.trim(),
     },
   };
 }

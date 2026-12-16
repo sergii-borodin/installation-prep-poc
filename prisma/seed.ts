@@ -141,6 +141,7 @@ async function main() {
                 installationWeek: "2027-W03",
                 contact: { firstName: "Mads" },
                 checklist: { battery: true, fuel: true, cab: true, parked: true },
+                filledBy: "Anne",
               },
             },
           },

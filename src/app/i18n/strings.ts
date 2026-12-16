@@ -177,6 +177,9 @@ const en = {
   checklist: "Checklist",
   checkedCount: "{checked} of {total} ready",
   notAnswered: "Not answered",
+  filledByTitle: "Who filled in the form?",
+  filledByHint: "So we know who to ask if something is unclear.",
+  filledByName: "Your first name",
 
   // After sending
   thanks: "Thanks, that's everything we need.",
@@ -202,6 +205,7 @@ const en = {
     installationWeek: "Installation week",
     contactName: "First name of the person who meets the technician",
     contactPhone: "Phone number, at least 8 digits",
+    filledBy: "Your first name (who filled in the form)",
   } satisfies Record<MissingKey, string>,
 
   // Camera
@@ -379,6 +383,9 @@ const da: typeof en = {
   checklist: "Tjekliste",
   checkedCount: "{checked} af {total} klar",
   notAnswered: "Ikke udfyldt",
+  filledByTitle: "Hvem har udfyldt formularen?",
+  filledByHint: "Så vi ved, hvem vi kan spørge, hvis noget er uklart.",
+  filledByName: "Dit fornavn",
 
   thanks: "Tak, det var det, vi skulle bruge.",
   whatNext: "Det næste, der sker",
@@ -402,6 +409,7 @@ const da: typeof en = {
     installationWeek: "Uge til montering",
     contactName: "Fornavn på den, der tager imod teknikeren",
     contactPhone: "Telefonnummer, mindst 8 cifre",
+    filledBy: "Dit fornavn (hvem der har udfyldt formularen)",
   },
 
   takeItLikeThis: "Tag det sådan her",

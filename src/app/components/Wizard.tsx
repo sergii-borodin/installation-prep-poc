@@ -313,7 +313,7 @@ export function Wizard({
               /> : null}
             {step === 3 ? <InstallStep plan={plan} answers={answers} onChange={change} /> : null}
             {step === 4 && sending ? <Loader label={copy.sending} delayed /> : null}
-            {step === 4 && !sending ? <SummaryStep plan={plan} answers={answers} photos={photos} shots={shots} /> : null}
+            {step === 4 && !sending ? <SummaryStep plan={plan} answers={answers} photos={photos} shots={shots} onChange={change} /> : null}
           </>
         )}
       </main>

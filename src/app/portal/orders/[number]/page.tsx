@@ -427,7 +427,9 @@ function Review({ order, submission }: { order: PortalOrder; submission: PortalS
         <div>
           <h3>On site</h3>
           <dl className="portal-facts">
-            <dt>Contact</dt>
+            <dt>Filled in by</dt>
+            <dd>{answers.filledBy || <span className="portal-muted">Not asked (sent before this was added)</span>}</dd>
+            <dt>Meets the technician</dt>
             <dd>{answers.contact?.firstName || <span className="portal-muted">Not given</span>}</dd>
             <dt>Phone</dt>
             <dd>
